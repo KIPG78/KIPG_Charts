@@ -1,0 +1,872 @@
+<title>Fifteen Aspects</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Every astrological aspect drawn on a zodiac wheel, from the conjunction to the undecile, and the one rule that generates them all.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/* Layout: one reading column that opens into a wheel + caption explorer, then a ladder of divisions, then one reference wheel per aspect */
+:root {
+  --paper: #F4F4F1;
+  --ink: #141414;
+  --muted: #5C5C57;
+  --rule: #D8D8D2;
+  --disc: #FFFFFF;
+  --core: #EFEFEB;
+  --ring: #141414;
+  --ring-fg: #FFFFFF;
+  /* aspect families */
+  --blend: #141414;
+  --tension: #B3262D;
+  --flow: #1D57A6;
+  --adjust: #0E6F67;
+  --talent: #8A6200;
+  --subtle: #6A3DAE;
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0E0F11; --ink: #ECEBE6; --muted: #A3A29B; --rule: #2B2C30;
+    --disc: #16171A; --core: #1C1D21; --ring: #ECEBE6; --ring-fg: #121214;
+    --blend: #ECEBE6; --tension: #FF7B80; --flow: #82B2FF; --adjust: #4CCFBF; --talent: #E3BA4E; --subtle: #B89CFF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0E0F11; --ink: #ECEBE6; --muted: #A3A29B; --rule: #2B2C30;
+  --disc: #16171A; --core: #1C1D21; --ring: #ECEBE6; --ring-fg: #121214;
+  --blend: #ECEBE6; --tension: #FF7B80; --flow: #82B2FF; --adjust: #4CCFBF; --talent: #E3BA4E; --subtle: #B89CFF;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5rem;
+}
+h1, h2, h3, h4 { font-weight: 400; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.eyebrow {
+  font: 500 12px/1.2 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--flow); outline-offset: 3px; }
+
+/* tone tokens */
+.t-blend { --c: var(--blend); }
+.t-tension { --c: var(--tension); }
+.t-flow { --c: var(--flow); }
+.t-adjust { --c: var(--adjust); }
+.t-talent { --c: var(--talent); }
+.t-subtle { --c: var(--subtle); }
+
+/* ---------- intro ---------- */
+.intro { display: flex; flex-direction: column; gap: 1rem; max-width: 42rem; }
+.intro h1 { font-size: clamp(2.3rem, 7vw, 3.9rem); line-height: 1.02; letter-spacing: -0.015em; }
+.lede { font-size: clamp(1.15rem, 2.6vw, 1.35rem); line-height: 1.45; max-width: 36rem; }
+.lede em { font-style: italic; }
+
+/* ---------- wheel svg ---------- */
+.wheel { display: block; width: 100%; height: auto; max-width: 100%; }
+.w-outer { fill: none; stroke: var(--ink); stroke-width: 1; }
+.w-ring { fill: var(--ring); }
+.w-disc { fill: var(--disc); }
+.w-core { fill: var(--core); stroke: var(--rule); stroke-width: 1; }
+.w-div { stroke: var(--disc); stroke-width: 1.4; }
+.w-tick { stroke: var(--muted); stroke-width: .8; opacity: .6; }
+.w-sign { fill: var(--ring-fg); font: 500 11px var(--mono); letter-spacing: .06em; text-anchor: middle; dominant-baseline: central; }
+.chord { stroke: var(--c); stroke-width: 1.35; stroke-dasharray: 4 3; fill: none; }
+.orb { stroke: var(--c); stroke-width: 7; opacity: .22; fill: none; stroke-linecap: round; }
+.mk { fill: var(--core); stroke: var(--c); stroke-width: 1.6; }
+.lbl {
+  fill: var(--c);
+  font: 500 10.5px var(--mono);
+  letter-spacing: .04em;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--core);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.sun-o { fill: var(--disc); stroke: var(--ink); stroke-width: 1.5; }
+.sun-c, .origin { fill: var(--ink); }
+.stem { stroke: var(--ink); stroke-width: 1; }
+.hit { fill: transparent; cursor: grab; touch-action: none; }
+.hit:active { cursor: grabbing; }
+.fresh .chord, .fresh .orb, .fresh .mk { animation: fadein .45s ease both; }
+.fresh .lbl { animation: fadein .6s .12s ease both; }
+@keyframes fadein { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fresh .chord, .fresh .orb, .fresh .mk, .fresh .lbl { animation: none; }
+}
+
+/* ---------- explorer ---------- */
+.explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .explorer { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 3rem; }
+}
+.ex-wheel { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.ex-wheel .wheel { max-width: 560px; margin-inline: auto; }
+.sun-ctl { display: flex; flex-direction: column; gap: .4rem; max-width: 560px; width: 100%; margin-inline: auto; }
+.sun-ctl label { font: 500 12px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.sun-ctl output { color: var(--ink); }
+.sun-ctl input { width: 100%; accent-color: var(--ink); }
+.key {
+  list-style: none; margin: 0 auto; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1rem;
+  max-width: 560px; width: 100%;
+  font: 400 12.5px/1.35 var(--mono); color: var(--muted);
+}
+.key li { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.key svg { flex: none; width: 26px; height: 18px; }
+
+.ex-panel { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--ink); width: fit-content; max-width: 100%; }
+.seg button {
+  appearance: none; border: 0; background: transparent; color: var(--ink);
+  font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  padding: .7rem .85rem; cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.chip-btn {
+  appearance: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: .45rem;
+  border: 1px solid var(--rule); background: transparent; color: var(--ink);
+  border-radius: 999px; padding: .45rem .8rem .45rem .65rem;
+  font: 500 12.5px/1 var(--mono);
+}
+.chip-btn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.chip-btn .d { color: var(--muted); font-weight: 400; }
+.chip-btn[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+
+.caption { border-top: 1px solid var(--ink); padding-top: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+.cap-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.cap-deg { font-size: clamp(3.2rem, 9vw, 4.6rem); line-height: .9; letter-spacing: -0.02em; color: var(--c); font-variant-numeric: tabular-nums; }
+.cap-head h3 { font-size: 1.7rem; line-height: 1.1; }
+.alt { font-style: italic; color: var(--muted); }
+.frac { font: 400 13px/1.4 var(--mono); color: var(--muted); letter-spacing: .02em; }
+.tone { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font: 400 13px/1.3 var(--mono); color: var(--muted); }
+.tone-chip {
+  font: 500 11.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--c); border: 1px solid var(--c); padding: .3rem .5rem;
+  background: color-mix(in srgb, var(--c) 9%, transparent);
+}
+.desc { font-size: 1.12rem; line-height: 1.5; max-width: 34rem; }
+.facts { margin: 0; display: grid; gap: .55rem; }
+.facts div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .75rem; align-items: baseline; }
+.facts dt { font: 500 11.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 0; font-size: 1.02rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.text-btn {
+  appearance: none; background: none; border: 0; padding: 0; cursor: pointer;
+  font: 500 12px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink); text-decoration: underline; text-underline-offset: 4px; width: fit-content;
+}
+.glist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.glist li { border-top: 1px solid var(--rule); }
+.glist li:last-child { border-bottom: 1px solid var(--rule); }
+.glist button {
+  appearance: none; background: none; border: 0; color: inherit; cursor: pointer; width: 100%; text-align: left;
+  display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: .25rem .75rem; padding: .65rem 0; align-items: baseline;
+}
+.glist .g-deg { font-size: 1.35rem; color: var(--c); font-variant-numeric: tabular-nums; line-height: 1; }
+.glist .g-name { font-size: 1.08rem; }
+.glist .g-land { grid-column: 2; font: 400 12.5px/1.35 var(--mono); color: var(--muted); }
+.group-intro { font-size: 1.08rem; max-width: 34rem; }
+.group-title { font-size: 1.7rem; line-height: 1.1; }
+
+/* ---------- law ---------- */
+.law { display: flex; flex-direction: column; gap: 2rem; }
+.law-head { display: flex; flex-direction: column; gap: .75rem; max-width: 42rem; }
+.law-head h2, .gallery-head h2 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.05; }
+.formula {
+  display: flex; flex-direction: column; gap: .6rem;
+  padding-block: 1.5rem; border-block: 1px solid var(--ink);
+}
+.formula .eq { font-size: clamp(2rem, 7.5vw, 3.8rem); line-height: 1.05; letter-spacing: -0.01em; }
+.formula .eq i { font-style: italic; }
+.formula .where { font: 400 13px/1.5 var(--mono); color: var(--muted); display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; }
+.formula .where b { color: var(--ink); font-weight: 500; }
+.points { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+@media (min-width: 820px) { .points { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; } }
+.point { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+.point h3 { font-size: 1.4rem; line-height: 1.15; }
+.point p { font-size: 1.02rem; line-height: 1.55; }
+.point svg { width: 132px; height: 132px; display: block; }
+.mini-line { fill: none; stroke-width: 1.4; }
+.mini-txt { font: 500 10px var(--mono); dominant-baseline: central; text-anchor: middle; }
+.factors { display: flex; flex-wrap: wrap; gap: .4rem; }
+.factors span {
+  font: 500 12px/1 var(--mono); padding: .4rem .55rem; color: var(--c);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+}
+
+.ladder { display: flex; flex-direction: column; }
+.ladder-head { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
+.ladder-head h3 { font-size: 1.4rem; }
+.ladder-head p { font-size: 1rem; color: var(--muted); max-width: 40rem; }
+.rung {
+  display: grid;
+  grid-template-columns: 3.6rem 4.4rem minmax(0, 1fr);
+  grid-template-areas: "id slice names" "id track track";
+  gap: .45rem .8rem;
+  padding-block: .75rem;
+  border-top: 1px solid var(--rule);
+  align-items: center;
+}
+.rung:last-child { border-bottom: 1px solid var(--rule); }
+.rung.axis { border-top: 0; padding-block: 0 .25rem; grid-template-areas: "id slice track"; }
+.rung.axis .rung-names { display: none; }
+@media (min-width: 760px) {
+  .rung, .rung.axis { grid-template-columns: 4rem 5rem minmax(0, 1fr) 16rem; grid-template-areas: "id slice track names"; }
+  .rung.axis .rung-names { display: block; }
+}
+.rung-id { grid-area: id; display: flex; flex-direction: column; gap: .15rem; align-self: start; }
+.rung-n { font-size: 1.5rem; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+.rung-f { font: 400 11px/1.2 var(--mono); color: var(--muted); }
+.rung-slice { grid-area: slice; font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.rung-names { grid-area: names; display: flex; flex-wrap: wrap; gap: .25rem .8rem; font-size: 1rem; line-height: 1.3; min-width: 0; }
+.rung-names .nm { color: var(--c); }
+.rung-names .nm b { font: 500 12px var(--mono); }
+.rung-names small { font: 400 11px var(--mono); color: var(--muted); }
+.rung-track { grid-area: track; position: relative; height: 20px; margin-inline: 6px; }
+.rung-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule); }
+.rung-track .tk { position: absolute; top: 5px; width: 1px; height: 10px; background: var(--muted); transform: translateX(-50%); opacity: .7; }
+.rung-track .dot { position: absolute; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 3px solid var(--paper); transform: translateX(-50%); }
+.axis .rung-track::before { display: none; }
+.axis .ax { position: absolute; top: 2px; transform: translateX(-50%); font: 400 11px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.axis .rung-slice, .axis .rung-id, .axis .rung-names { font: 400 11px var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.ladder-note { font-size: .95rem; color: var(--muted); margin-top: 1rem; max-width: 44rem; }
+
+/* ---------- gallery ---------- */
+.gallery { display: flex; flex-direction: column; gap: 2.5rem; }
+.gallery-head { display: flex; flex-direction: column; gap: .75rem; max-width: 42rem; }
+.gallery-head p { font-size: 1.08rem; }
+.gal-group { display: flex; flex-direction: column; gap: 0; }
+.gal-group > h3 {
+  font: 500 12px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  padding-bottom: .9rem; border-bottom: 1px solid var(--ink);
+  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+}
+.gal-group > h3 span { color: var(--muted); font-weight: 400; letter-spacing: .06em; text-transform: none; }
+.card {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem;
+  padding-block: 1.75rem; border-bottom: 1px solid var(--rule);
+}
+.card .wheel { max-width: 360px; margin-inline: auto; }
+@media (min-width: 720px) {
+  .card { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+  .card .wheel { margin-inline: 0; }
+}
+.card-body { display: flex; flex-direction: column; gap: .85rem; min-width: 0; }
+.card-head { display: flex; align-items: baseline; gap: .9rem; flex-wrap: wrap; }
+.card-head .deg { font-size: 2.6rem; line-height: .95; color: var(--c); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.card-head h4 { font-size: 1.6rem; line-height: 1.1; }
+
+footer { border-top: 1px solid var(--ink); padding-top: 1.25rem; display: flex; flex-direction: column; gap: .6rem; }
+footer p { font-size: .95rem; color: var(--muted); max-width: 46rem; }
+</style>
+
+<div class="page">
+
+  <header class="intro">
+    <p class="eyebrow">Astrology · aspects</p>
+    <h1>Every aspect is a slice of one circle</h1>
+    <p class="lede">Two planets form an aspect when the angle between them, measured around the 360° zodiac, matches a set fraction of the circle. Put the Sun at 15° Gemini and each aspect becomes a point some fraction of the way round.</p>
+  </header>
+
+  <section class="explorer" aria-label="Aspect explorer">
+    <div class="ex-wheel">
+      <svg class="wheel" id="wheel" viewBox="0 0 400 400" role="img" aria-label="Zodiac wheel showing aspects from the Sun">
+        <g id="w-static"></g>
+        <g id="w-layer"></g>
+        <path class="hit" id="w-hit" fill-rule="evenodd" d=""></path>
+      </svg>
+      <div class="sun-ctl">
+        <label for="sunpos"><span>Drag the Sun or slide</span><output id="sunout" for="sunpos">Sun at 15° Gemini</output></label>
+        <input type="range" id="sunpos" min="0" max="359" step="1" value="75">
+      </div>
+      <ul class="key" aria-label="How to read the wheel">
+        <li><svg viewBox="0 0 26 18" aria-hidden="true"><circle cx="13" cy="9" r="6.5" fill="var(--disc)" stroke="var(--ink)" stroke-width="1.4"></circle><circle cx="13" cy="9" r="1.8" fill="var(--ink)"></circle></svg>Starting planet</li>
+        <li><svg viewBox="0 0 26 18" aria-hidden="true"><circle cx="13" cy="9" r="4.5" fill="var(--core)" stroke="var(--ink)" stroke-width="1.5"></circle></svg>Where it lands</li>
+        <li><svg viewBox="0 0 26 18" aria-hidden="true"><line x1="1" y1="9" x2="25" y2="9" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 3"></line></svg>The angle</li>
+        <li><svg viewBox="0 0 26 18" aria-hidden="true"><line x1="4" y1="9" x2="22" y2="9" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" opacity=".22"></line></svg>Orb (allowed slack)</li>
+      </ul>
+    </div>
+
+    <div class="ex-panel">
+      <div class="seg" role="group" aria-label="Aspect family" id="seg">
+        <button type="button" data-group="major" aria-pressed="true">Major</button>
+        <button type="button" data-group="minor" aria-pressed="false">Minor</button>
+        <button type="button" data-group="harmonic" aria-pressed="false">Harmonic</button>
+        <button type="button" data-group="all" aria-pressed="false">All 15</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="law" aria-labelledby="law-h">
+    <div class="law-head">
+      <p class="eyebrow">The pattern</p>
+      <h2 id="law-h">Fifteen aspects, one rule</h2>
+    </div>
+    <div class="formula">
+      <p class="eq"><i>angle</i> = <i>k</i> × 360° ÷ <i>n</i></p>
+      <p class="where"><span><b>n</b> = how many equal slices you cut the circle into</span><span><b>k</b> = how many slices you count</span></p>
+    </div>
+
+    <div class="points">
+      <div class="point">
+        <svg id="mini-twice" viewBox="0 0 132 132" aria-hidden="true"></svg>
+        <h3>Each aspect lands twice</h3>
+        <p>From any planet you can count forward or back. 120° ahead and 120° behind are both trines. Count 240° forward, two thirds of the way round, and you reach the same point as counting 120° back. Only the conjunction and the opposition land once.</p>
+      </div>
+      <div class="point">
+        <svg id="mini-twelve" viewBox="0 0 132 132" aria-hidden="true"></svg>
+        <h3>Divisors of 12 land on whole signs</h3>
+        <p>Twelve divides evenly by 1, 2, 3, 4, 6 and 12. Those cuts give 0°, 180°, 120°, 90°, 60° and 30°, each a whole number of signs. So the major aspects can be read sign to sign. Cut by 5, 7, 8, 9 or 11 and the point falls mid-sign, so those aspects only count by exact degree.</p>
+      </div>
+      <div class="point">
+        <h3>The divisor sets the tone</h3>
+        <p>Harmonic astrology reads the number you divide by. Halving (2, 4, 8) gives every hard aspect. Thirds give the trine’s flow. Mix them and the tone mixes: 6 = 2×3 is the sextile, ease that still asks for a move. 12 = 2×2×3 is the semisextile and quincunx, more adjusting than flowing.</p>
+        <div class="factors">
+          <span class="t-tension">2, 4, 8 · tension</span>
+          <span class="t-flow">3, 6 · flow</span>
+          <span class="t-adjust">12 · adjustment</span>
+          <span class="t-talent">5, 10 · talent</span>
+          <span class="t-subtle">7, 9, 11 · subtle</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ladder">
+      <div class="ladder-head">
+        <h3>Divide the circle by 1 to 12</h3>
+        <p>Each row cuts the circle into <i>n</i> equal slices. Ticks mark every slice up to 180°. Dots are the fifteen named aspects. All fifteen fit on twelve rows.</p>
+      </div>
+      <div id="ladder"></div>
+      <p class="ladder-note">The unmarked ticks are aspects too, used by some astrologers: biseptile 102.86°, triseptile 154.29°, binovile 80°, quadnovile 160°, tridecile 108°.</p>
+    </div>
+  </section>
+
+  <section class="gallery" aria-labelledby="gal-h">
+    <div class="gallery-head">
+      <p class="eyebrow">Reference</p>
+      <h2 id="gal-h">Fifteen wheels</h2>
+      <p>Every wheel starts from the Sun at 15° Gemini. Lines are drawn both ways round, because every aspect lands twice.</p>
+    </div>
+    <div class="gal-group"><h3>The major five <span>whole signs, wide orbs</span></h3><div id="g-major"></div></div>
+    <div class="gal-group"><h3>The minor four <span>halves and twelfths, tight orbs</span></h3><div id="g-minor"></div></div>
+    <div class="gal-group"><h3>Harmonics <span>fifths, sevenths, ninths, tenths, elevenths</span></h3><div id="g-harmonic"></div></div>
+  </section>
+
+  <footer>
+    <p class="eyebrow">Notes</p>
+    <p>Angles are measured along the ecliptic in zodiac longitude. Septile and undecile are rounded on the wheels: 360° ÷ 7 = 51.428…°, 360° ÷ 11 = 32.727…°.</p>
+    <p>Orbs are common working values. They vary between astrologers and are often widened when the Sun or Moon is involved.</p>
+    <p>Meanings for the harmonic aspects (septile, novile, decile, undecile) are less settled than for the major five, so they are given as common readings.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- data ---------------- */
+  var SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+  var ELEMENTS = ['fire','earth','air','water'];
+  var MODES = ['cardinal','fixed','mutable'];
+  var TONE_NAME = { blend: 'Blend', tension: 'Tension', flow: 'Flow', adjust: 'Adjustment', talent: 'Talent', subtle: 'Subtle' };
+
+  var ASPECTS = [
+    { id: 'conjunction', name: 'Conjunction', deg: 0, n: 1, k: 0, frac: 'Same degree', group: 'major', tone: 'blend', nature: 'neutral to intense', orb: 8, apart: 0,
+      desc: 'The two planets share a degree, so their energies blend and intensify. The planets involved decide whether that feels easy or intense.' },
+    { id: 'sextile', name: 'Sextile', deg: 60, n: 6, k: 1, frac: '1/6', group: 'major', tone: 'flow', nature: 'favorable, soft', orb: 4, apart: 2,
+      desc: 'Two signs apart. Ease, communication and opportunity, though the opening usually needs a small move to use it.' },
+    { id: 'square', name: 'Square', deg: 90, n: 4, k: 1, frac: '1/4', group: 'major', tone: 'tension', nature: 'challenging, hard', orb: 7, apart: 3,
+      desc: 'Three signs apart. Friction, tension and pressure that push for action.' },
+    { id: 'trine', name: 'Trine', deg: 120, n: 3, k: 1, frac: '1/3', group: 'major', tone: 'flow', nature: 'favorable, soft', orb: 7, apart: 4,
+      desc: 'Four signs apart, in the same element. Natural flow, harmony and talent that arrives without effort.' },
+    { id: 'opposition', name: 'Opposition', deg: 180, n: 2, k: 1, frac: '1/2', group: 'major', tone: 'tension', nature: 'dynamic, tense', orb: 8, apart: 6,
+      desc: 'Directly across the wheel. Polarity, awareness and relationship dynamics; each planet sees itself in the other.' },
+
+    { id: 'semisextile', name: 'Semisextile', deg: 30, n: 12, k: 1, frac: '1/12', group: 'minor', tone: 'adjust', nature: 'minor', orb: 2, apart: 1,
+      desc: 'Neighboring signs. Subtle friction and small adjustments between signs that share neither element nor modality.' },
+    { id: 'semisquare', name: 'Semisquare', alt: 'Octile', deg: 45, n: 8, k: 1, frac: '1/8', group: 'minor', tone: 'tension', nature: 'minor', orb: 2, apart: null,
+      desc: 'Half a square. Minor internal friction or irritation.' },
+    { id: 'sesquiquadrate', name: 'Sesquiquadrate', alt: 'Sesquisquare', deg: 135, n: 8, k: 3, frac: '3/8', group: 'minor', tone: 'tension', nature: 'minor', orb: 2, apart: null,
+      desc: 'A square plus a semisquare (90° + 45°). Persistent agitation and a push toward action.' },
+    { id: 'quincunx', name: 'Quincunx', alt: 'Inconjunct', deg: 150, n: 12, k: 5, frac: '5/12', group: 'minor', tone: 'adjust', nature: 'minor', orb: 3, apart: 5,
+      desc: 'Five signs apart, between signs with no shared element or modality. Awkwardness that calls for ongoing adjustment.' },
+
+    { id: 'quintile', name: 'Quintile', deg: 72, n: 5, k: 1, frac: '1/5', group: 'harmonic', tone: 'talent', nature: 'creative', orb: 2, apart: null,
+      desc: 'One fifth of the circle. Creativity, style and a personal talent.' },
+    { id: 'biquintile', name: 'Biquintile', deg: 144, n: 5, k: 2, frac: '2/5', group: 'harmonic', tone: 'talent', nature: 'creative', orb: 2, apart: null,
+      desc: 'Two fifths of the circle. Creative talent, often more inward or refined than the quintile.' },
+    { id: 'septile', name: 'Septile', deg: 360 / 7, short: '51.4', exact: '51.43', n: 7, k: 1, frac: '1/7', group: 'harmonic', tone: 'subtle', nature: 'harmonic', orb: 1, apart: null,
+      desc: 'One seventh of the circle. Read as inspiration, fate and a sense of calling.' },
+    { id: 'novile', name: 'Novile', alt: 'Nonile', deg: 40, n: 9, k: 1, frac: '1/9', group: 'harmonic', tone: 'subtle', nature: 'harmonic', orb: 1, apart: null,
+      desc: 'One ninth of the circle. Read as completion, joy and inner growth.' },
+    { id: 'decile', name: 'Decile', alt: 'Semiquintile', deg: 36, n: 10, k: 1, frac: '1/10', group: 'harmonic', tone: 'talent', nature: 'harmonic', orb: 1, apart: null,
+      desc: 'Half a quintile. Read as skill and small, usable openings.' },
+    { id: 'undecile', name: 'Undecile', deg: 360 / 11, short: '32.7', exact: '32.73', n: 11, k: 1, frac: '1/11', group: 'harmonic', tone: 'subtle', nature: 'harmonic', orb: 1, apart: null,
+      desc: 'One eleventh of the circle. Rarely used; read as an unusual, independent streak.' }
+  ];
+  var BY_ID = {};
+  ASPECTS.forEach(function (a) {
+    a.short = a.short || String(a.deg);
+    a.exact = a.exact || String(a.deg);
+    BY_ID[a.id] = a;
+  });
+  var GROUPS = {
+    major: { title: 'The major five', intro: 'The classical (Ptolemaic) aspects. Each is a whole number of signs, so they can be read sign to sign.', ids: ['conjunction','sextile','square','trine','opposition'] },
+    minor: { title: 'The minor four', intro: 'Built from the same halves and twelfths, at smaller strength. They take tighter orbs.', ids: ['semisextile','semisquare','sesquiquadrate','quincunx'] },
+    harmonic: { title: 'Harmonics', intro: 'Cuts by 5, 7, 9, 10 and 11. They fall mid-sign, so they only count by exact degree. Tap one to see its labels.', ids: ['quintile','biquintile','septile','novile','decile','undecile'] },
+    all: { title: 'All fifteen', intro: 'Every aspect at once. Each line is a fraction of the same circle.', ids: null }
+  };
+  GROUPS.all.ids = GROUPS.major.ids.concat(GROUPS.minor.ids, GROUPS.harmonic.ids);
+  var FACTORS = { 1: '1', 2: '2', 3: '3', 4: '2×2', 5: '5', 6: '2×3', 7: '7', 8: '2×2×2', 9: '3×3', 10: '2×5', 11: '11', 12: '2×2×3' };
+
+  /* ---------------- geometry ---------------- */
+  var C = 200, R_OUT = 195, RING_OUT = 186, RING_IN = 156, R_CORE = 133, R_SUN = 144, R_CH = 124, R_SIGN = 171;
+  var OFFSET = 70; // screen angle (counter-clockwise from 3 o'clock) = longitude - OFFSET; puts Gemini at 3 o'clock like the reference
+  var LBL_CHAR = 10.5 * 0.6 + 0.42; // monospace advance + letter-spacing at 10.5px
+
+  function rad(d) { return d * Math.PI / 180; }
+  function norm(d) { return ((d % 360) + 360) % 360; }
+  function f(v) { return Math.round(v * 100) / 100; }
+  function pt(lon, r) {
+    var a = rad(lon - OFFSET);
+    return [C + r * Math.cos(a), C - r * Math.sin(a)];
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  function signOf(lon) { return Math.floor(norm(lon) / 30); }
+  function fmtPos(lon) {
+    lon = norm(lon);
+    var s = Math.floor(lon / 30), d = lon - s * 30;
+    var deg = Math.floor(d + 1e-9), min = Math.round((d - deg) * 60);
+    if (min === 60) { min = 0; deg += 1; if (deg === 30) { deg = 0; s = (s + 1) % 12; } }
+    return min === 0 ? deg + '° ' + SIGNS[s] : deg + '°' + (min < 10 ? '0' : '') + min + '′ ' + SIGNS[s];
+  }
+  function targets(a, sun) {
+    if (a.deg === 0) return [sun];
+    if (a.deg === 180) return [sun + 180];
+    return [sun + a.deg, sun - a.deg];
+  }
+  function landing(a, sun) {
+    return targets(a, sun).map(fmtPos).join(' · ');
+  }
+  function relation(a, sun) {
+    var s = signOf(sun);
+    var el = ELEMENTS[s % 4], mo = MODES[s % 3];
+    switch (a.id) {
+      case 'conjunction': return 'Same sign: ' + SIGNS[s];
+      case 'semisextile': return 'Neighbors, sharing no element or modality';
+      case 'sextile': return 'Compatible elements: ' + el + ' with ' + ELEMENTS[(s + 2) % 4];
+      case 'square': return 'Same modality: ' + mo + '; clashing elements';
+      case 'trine': return 'Same element: ' + el;
+      case 'quincunx': return 'No shared element or modality';
+      case 'opposition': return 'Same modality (' + mo + '); complementary elements, ' + el + ' and ' + ELEMENTS[(s + 2) % 4];
+      default: return parseFloat((a.deg / 30).toFixed(2)) + ' signs, not a whole number, so read by exact degree';
+    }
+  }
+  function apartText(a) {
+    if (a.apart === null) return 'Mid-sign';
+    if (a.apart === 0) return 'Same sign';
+    if (a.apart === 1) return 'Adjacent signs';
+    return a.apart + ' signs apart';
+  }
+
+  /* ---------------- svg builders ---------------- */
+  function ringSVG() {
+    var s = '';
+    s += '<circle class="w-outer" cx="200" cy="200" r="' + R_OUT + '"></circle>';
+    s += '<circle class="w-ring" cx="200" cy="200" r="' + RING_OUT + '"></circle>';
+    s += '<circle class="w-disc" cx="200" cy="200" r="' + RING_IN + '"></circle>';
+    s += '<circle class="w-core" cx="200" cy="200" r="' + R_CORE + '"></circle>';
+    for (var d = 0; d < 360; d += 5) {
+      var len = d % 30 === 0 ? 9 : (d % 10 === 0 ? 5 : 2.5);
+      var a = pt(d, RING_IN), b = pt(d, RING_IN - len);
+      s += '<line class="w-tick" x1="' + f(a[0]) + '" y1="' + f(a[1]) + '" x2="' + f(b[0]) + '" y2="' + f(b[1]) + '"></line>';
+    }
+    for (var i = 0; i < 12; i++) {
+      var p1 = pt(30 * i, RING_IN), p2 = pt(30 * i, RING_OUT);
+      s += '<line class="w-div" x1="' + f(p1[0]) + '" y1="' + f(p1[1]) + '" x2="' + f(p2[0]) + '" y2="' + f(p2[1]) + '"></line>';
+    }
+    for (var j = 0; j < 12; j++) {
+      var lon = 30 * j + 15, phi = norm(lon - OFFSET);
+      var rot = (phi >= 200 && phi <= 340) ? 270 - phi : 90 - phi;
+      var p = pt(lon, R_SIGN);
+      s += '<text class="w-sign" transform="translate(' + f(p[0]) + ' ' + f(p[1]) + ') rotate(' + f(rot) + ')">' + SIGNS[j].toUpperCase() + '</text>';
+    }
+    return s;
+  }
+  var RING = ringSVG();
+
+  function line(p1, p2, cls) {
+    return '<line class="' + cls + '" x1="' + f(p1[0]) + '" y1="' + f(p1[1]) + '" x2="' + f(p2[0]) + '" y2="' + f(p2[1]) + '"></line>';
+  }
+  function marker(lon) {
+    var p = pt(lon, R_CH);
+    return '<circle class="mk" cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="4.4"></circle>';
+  }
+  function orbArc(lon, orb) {
+    var a = pt(lon - orb, R_CH), b = pt(lon + orb, R_CH);
+    return '<path class="orb" d="M' + f(a[0]) + ' ' + f(a[1]) + ' A' + R_CH + ' ' + R_CH + ' 0 0 0 ' + f(b[0]) + ' ' + f(b[1]) + '"></path>';
+  }
+  // text along a segment, kept upright, nudged to the side facing the wheel's center
+  function segLabel(p1, p2, text, off) {
+    off = off == null ? 8 : off;
+    var mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+    var dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.hypot(dx, dy) || 1;
+    var px = -dy / L, py = dx / L;
+    var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (ang > 90) ang -= 180; else if (ang <= -90) ang += 180;
+    var dot = px * (C - mx) + py * (C - my);
+    if (Math.abs(dot) < 2) { var r = rad(ang); px = Math.sin(r); py = -Math.cos(r); }
+    else if (dot < 0) { px = -px; py = -py; }
+    return '<text class="lbl" transform="translate(' + f(mx + px * off) + ' ' + f(my + py * off) + ') rotate(' + f(ang) + ')">' + esc(text) + '</text>';
+  }
+  // text along a radius, kept upright
+  function radialLabel(lon, r, text) {
+    var p = pt(lon, r);
+    var ang = norm(-(lon - OFFSET));
+    if (ang > 90 && ang <= 270) ang -= 180; else if (ang > 270) ang -= 360;
+    return '<text class="lbl" transform="translate(' + f(p[0]) + ' ' + f(p[1]) + ') rotate(' + f(ang) + ')">' + esc(text) + '</text>';
+  }
+  function sunGlyph(sun) {
+    var c = pt(sun, R_SUN), o = pt(sun, R_CH), i = pt(sun, R_SUN - 9.5);
+    return line(o, i, 'stem') +
+      '<circle class="origin" cx="' + f(o[0]) + '" cy="' + f(o[1]) + '" r="2.4"></circle>' +
+      '<circle class="sun-o" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="8.5"></circle>' +
+      '<circle class="sun-c" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="2.3"></circle>';
+  }
+
+  // mode: 'single' (full labels + orbs), 'ends' (degree at each landing point), 'web' (lines only)
+  function aspectLayer(sun, ids, mode) {
+    var out = '';
+    ids.forEach(function (id) {
+      var a = BY_ID[id];
+      out += '<g class="t-' + a.tone + '">';
+      if (a.deg === 0) {
+        var inner = pt(sun, 38), outer = pt(sun, R_CH - 7);
+        out += line(inner, outer, 'chord');
+        if (mode === 'single') {
+          out += orbArc(sun, a.orb);
+          out += segLabel(inner, outer, '0° (CONJUNCTION) · SAME DEGREE', 9);
+        }
+        out += '</g>';
+        return;
+      }
+      var ts = targets(a, sun), o = pt(sun, R_CH);
+      ts.forEach(function (t) { out += line(o, pt(t, R_CH), 'chord'); });
+      if (mode === 'single') ts.forEach(function (t) { out += orbArc(t, a.orb); });
+      ts.forEach(function (t) { out += marker(t); });
+      if (mode === 'single') {
+        var full = a.short + '° (' + a.name.toUpperCase() + ')';
+        var chordLen = 2 * R_CH * Math.sin(rad(a.deg / 2));
+        var compact = full.length * LBL_CHAR > chordLen - 8;
+        ts.forEach(function (t) { out += segLabel(o, pt(t, R_CH), compact ? a.short + '°' : full); });
+        if (compact) out += radialLabel(sun, 72, a.name.toUpperCase());
+      } else if (mode === 'ends') {
+        ts.forEach(function (t) { out += radialLabel(t, 103, a.short + '°'); });
+      }
+      out += '</g>';
+    });
+    // the conjunction partner sits on top of the origin; draw it after the lines
+    if (ids.indexOf('conjunction') !== -1) out += '<g class="t-blend">' + marker(sun) + '</g>';
+    out += sunGlyph(sun);
+    return out;
+  }
+
+  /* ---------------- explorer ---------------- */
+  var state = { sun: 75, group: 'major', id: null };
+  try {
+    var saved = JSON.parse(localStorage.getItem('aspect-wheels-state') || 'null');
+    if (saved && typeof saved.sun === 'number' && GROUPS[saved.group]) {
+      state.sun = norm(Math.round(saved.sun));
+      state.group = saved.group;
+      state.id = saved.id && BY_ID[saved.id] ? saved.id : null;
+    }
+  } catch (e) { /* storage unavailable: use defaults */ }
+  function persist() {
+    try { localStorage.setItem('aspect-wheels-state', JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  var svg = document.getElementById('wheel');
+  var layerEl = document.getElementById('w-layer');
+  var hit = document.getElementById('w-hit');
+  var slider = document.getElementById('sunpos');
+  var sunOut = document.getElementById('sunout');
+  var chipsEl = document.getElementById('chips');
+  var capEl = document.getElementById('caption');
+  var segEl = document.getElementById('seg');
+
+  document.getElementById('w-static').innerHTML = RING;
+  (function () {
+    var ro = 192, ri = 136;
+    hit.setAttribute('d',
+      'M' + (C + ro) + ' ' + C + ' A' + ro + ' ' + ro + ' 0 1 0 ' + (C - ro) + ' ' + C + ' A' + ro + ' ' + ro + ' 0 1 0 ' + (C + ro) + ' ' + C + ' Z ' +
+      'M' + (C + ri) + ' ' + C + ' A' + ri + ' ' + ri + ' 0 1 1 ' + (C - ri) + ' ' + C + ' A' + ri + ' ' + ri + ' 0 1 1 ' + (C + ri) + ' ' + C + ' Z');
+  })();
+
+  function currentIds() { return state.id ? [state.id] : GROUPS[state.group].ids; }
+  function currentMode() {
+    if (state.id) return 'single';
+    return (state.group === 'major' || state.group === 'minor') ? 'ends' : 'web';
+  }
+
+  function renderWheel(animate) {
+    layerEl.innerHTML = aspectLayer(state.sun, currentIds(), currentMode());
+    if (animate) {
+      layerEl.classList.remove('fresh');
+      void layerEl.getBoundingClientRect();
+      layerEl.classList.add('fresh');
+    }
+    var label = state.id
+      ? BY_ID[state.id].name + ' from the Sun at ' + fmtPos(state.sun) + ': lands at ' + landing(BY_ID[state.id], state.sun)
+      : GROUPS[state.group].title + ' drawn from the Sun at ' + fmtPos(state.sun);
+    svg.setAttribute('aria-label', label);
+  }
+
+  function renderControls() {
+    Array.prototype.forEach.call(segEl.querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.group === state.group && !state.id));
+    });
+    chipsEl.innerHTML = GROUPS[state.group].ids.map(function (id) {
+      var a = BY_ID[id];
+      return '<button type="button" class="chip-btn t-' + a.tone + '" data-id="' + id + '" aria-pressed="' + (state.id === id) + '">' +
+        a.name + ' <span class="d">' + a.short + '°</span></button>';
+    }).join('');
+  }
+
+  function factsHTML(a, sun) {
+    return '<dl class="facts">' +
+      '<div><dt>Signs</dt><dd>' + (a.apart === null ? relation(a, sun) : apartText(a) + '. ' + relation(a, sun)) + '</dd></div>' +
+      '<div><dt>From ' + fmtPos(sun) + '</dt><dd>' + (a.deg === 0 ? 'Any planet at ' + fmtPos(sun) : landing(a, sun)) + '</dd></div>' +
+      '<div><dt>Typical orb</dt><dd>±' + a.orb + '°</dd></div>' +
+      '</dl>';
+  }
+  function fracText(a) {
+    if (a.deg === 0) return 'Same degree · 360° ÷ 1 = 360° ≡ 0°';
+    return a.frac + ' of the circle · ' + (a.k > 1 ? a.k + ' × ' : '') + '360° ÷ ' + a.n;
+  }
+
+  function renderCaption() {
+    var sun = state.sun;
+    if (state.id) {
+      var a = BY_ID[state.id];
+      capEl.className = 'caption t-' + a.tone;
+      capEl.innerHTML =
+        '<div class="cap-head"><span class="cap-deg">' + a.exact + '°</span><div><h3>' + a.name +
+        (a.alt ? ' <span class="alt">or ' + a.alt + '</span>' : '') + '</h3><p class="frac">' + fracText(a) + '</p></div></div>' +
+        '<p class="tone"><span class="tone-chip">' + TONE_NAME[a.tone] + '</span>' + a.nature + '</p>' +
+        '<p class="desc">' + a.desc + '</p>' +
+        factsHTML(a, sun) +
+        '<button type="button" class="text-btn" data-back="1">Back to ' + GROUPS[state.group].title.toLowerCase() + '</button>';
+    } else {
+      var g = GROUPS[state.group];
+      capEl.className = 'caption';
+      capEl.innerHTML =
+        '<h3 class="group-title">' + g.title + '</h3>' +
+        '<p class="group-intro">' + g.intro + '</p>' +
+        '<ul class="glist">' + g.ids.map(function (id) {
+          var a = BY_ID[id];
+          return '<li class="t-' + a.tone + '"><button type="button" data-id="' + id + '">' +
+            '<span class="g-deg">' + a.short + '°</span><span class="g-name">' + a.name + '</span>' +
+            '<span class="g-land">' + (a.deg === 0 ? 'Same degree: ' + fmtPos(sun) : 'Lands at ' + landing(a, sun)) + '</span>' +
+            '</button></li>';
+        }).join('') + '</ul>';
+    }
+  }
+
+  function renderSun() {
+    slider.value = String(state.sun);
+    sunOut.textContent = 'Sun at ' + fmtPos(state.sun);
+  }
+
+  function select(id) {
+    state.id = (state.id === id) ? null : id;
+    if (state.id && GROUPS[state.group].ids.indexOf(id) === -1) state.group = BY_ID[id].group;
+    renderControls(); renderCaption(); renderWheel(true); persist();
+  }
+  function setGroup(g) {
+    state.group = g; state.id = null;
+    renderControls(); renderCaption(); renderWheel(true); persist();
+  }
+  function setSun(lon) {
+    lon = norm(Math.round(lon));
+    if (lon === state.sun) return;
+    state.sun = lon;
+    renderSun(); renderWheel(false); renderCaption(); persist();
+  }
+
+  segEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-group]');
+    if (b) setGroup(b.dataset.group);
+  });
+  chipsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-id]');
+    if (b) select(b.dataset.id);
+  });
+  capEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.back) { state.id = null; renderControls(); renderCaption(); renderWheel(true); persist(); }
+    else if (b.dataset.id) select(b.dataset.id);
+  });
+  slider.addEventListener('input', function () { setSun(Number(slider.value)); });
+
+  var dragging = false;
+  function pointerLon(e) {
+    var m = svg.getScreenCTM();
+    if (!m) return state.sun;
+    var p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    return Math.atan2(-(p.y - C), p.x - C) * 180 / Math.PI + OFFSET;
+  }
+  hit.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    try { hit.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    setSun(pointerLon(e));
+    e.preventDefault();
+  });
+  hit.addEventListener('pointermove', function (e) { if (dragging) setSun(pointerLon(e)); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+    hit.addEventListener(t, function () { dragging = false; });
+  });
+
+  renderSun(); renderControls(); renderCaption(); renderWheel(false);
+
+  /* ---------------- mini diagrams ---------------- */
+  function miniPt(cx, cy, r, screenDeg) { var a = rad(screenDeg); return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; }
+  function miniArc(cx, cy, r, from, to, sweepCCW, large) {
+    var a = miniPt(cx, cy, r, from), b = miniPt(cx, cy, r, to);
+    return 'M' + f(a[0]) + ' ' + f(a[1]) + ' A' + r + ' ' + r + ' 0 ' + (large ? 1 : 0) + ' ' + (sweepCCW ? 0 : 1) + ' ' + f(b[0]) + ' ' + f(b[1]);
+  }
+  (function twice() {
+    var el = document.getElementById('mini-twice');
+    var cx = 66, cy = 66, r = 40, s = 10; // sun near 3 o'clock
+    var target = s - 120;
+    var sp = miniPt(cx, cy, r, s), tp = miniPt(cx, cy, r, target);
+    var h = '';
+    h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="var(--disc)" stroke="var(--rule)" stroke-width="1"></circle>';
+    h += '<path class="mini-line" d="' + miniArc(cx, cy, r + 9, s, target, false, false) + '" stroke="var(--flow)"></path>';
+    h += '<path class="mini-line" d="' + miniArc(cx, cy, r + 16, s, target + 360, true, true) + '" stroke="var(--muted)" stroke-dasharray="3 3"></path>';
+    h += '<line x1="' + f(sp[0]) + '" y1="' + f(sp[1]) + '" x2="' + f(tp[0]) + '" y2="' + f(tp[1]) + '" stroke="var(--flow)" stroke-width="1.3" stroke-dasharray="4 3"></line>';
+    h += '<circle cx="' + f(tp[0]) + '" cy="' + f(tp[1]) + '" r="4" fill="var(--core)" stroke="var(--flow)" stroke-width="1.5"></circle>';
+    h += '<circle cx="' + f(sp[0]) + '" cy="' + f(sp[1]) + '" r="5.5" fill="var(--disc)" stroke="var(--ink)" stroke-width="1.3"></circle><circle cx="' + f(sp[0]) + '" cy="' + f(sp[1]) + '" r="1.6" fill="var(--ink)"></circle>';
+    var l1 = miniPt(cx, cy, r - 13, s - 60), l2 = miniPt(cx, cy, r - 2, s + 120);
+    h += '<text class="mini-txt" x="' + f(l1[0]) + '" y="' + f(l1[1]) + '" fill="var(--flow)">120°</text>';
+    h += '<text class="mini-txt" x="' + f(l2[0]) + '" y="' + f(l2[1]) + '" fill="var(--muted)">240°</text>';
+    el.innerHTML = h;
+  })();
+  (function twelve() {
+    var el = document.getElementById('mini-twelve');
+    var cx = 66, cy = 66, r = 52, h = '';
+    h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="var(--disc)" stroke="var(--rule)" stroke-width="1"></circle>';
+    for (var i = 0; i < 12; i++) {
+      var a = miniPt(cx, cy, r, i * 30 + 90), b = miniPt(cx, cy, r - 7, i * 30 + 90);
+      h += '<line x1="' + f(a[0]) + '" y1="' + f(a[1]) + '" x2="' + f(b[0]) + '" y2="' + f(b[1]) + '" stroke="var(--ink)" stroke-width="1.2"></line>';
+    }
+    function poly(n, color, dash) {
+      var pts = [];
+      for (var k = 0; k < n; k++) { var p = miniPt(cx, cy, r, 90 + k * 360 / n); pts.push(f(p[0]) + ',' + f(p[1])); }
+      var s = '<polygon points="' + pts.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="1.4"' + (dash ? ' stroke-dasharray="3 2.5"' : '') + '></polygon>';
+      pts.forEach(function (q) { var xy = q.split(','); s += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="2.6" fill="' + color + '"></circle>'; });
+      return s;
+    }
+    h += poly(5, 'var(--talent)', true);
+    h += poly(3, 'var(--flow)', false);
+    el.innerHTML = h;
+  })();
+
+  /* ---------------- ladder ---------------- */
+  (function ladder() {
+    var el = document.getElementById('ladder');
+    function pct(a) { return f(a / 180 * 100) + '%'; }
+    var h = '<div class="rung axis" aria-hidden="true"><div class="rung-id">n</div><div class="rung-slice">Slice</div><div class="rung-track">' +
+      [0, 45, 90, 135, 180].map(function (a) {
+        var shift = a === 0 ? '0' : (a === 180 ? '-100%' : '-50%');
+        return '<span class="ax" style="left:' + pct(a) + ';transform:translateX(' + shift + ')">' + a + '°</span>';
+      }).join('') +
+      '</div><div class="rung-names">Named aspects</div></div>';
+    for (var n = 1; n <= 12; n++) {
+      var named = ASPECTS.filter(function (a) { return a.n === n; });
+      var tone = named[0].tone;
+      var slice = 360 / n;
+      var sliceTxt = (Math.abs(slice - Math.round(slice)) < 1e-9 ? String(Math.round(slice)) : slice.toFixed(2)) + '°';
+      var ticks = '';
+      for (var k = 0; k * slice <= 180 + 1e-9; k++) ticks += '<span class="tk" style="left:' + pct(k * slice) + '"></span>';
+      var dots = named.map(function (a) { return '<span class="dot t-' + a.tone + '" style="left:' + pct(a.deg) + '" title="' + a.name + ' ' + a.exact + '°"></span>'; }).join('');
+      var names = named.map(function (a) {
+        return '<span class="nm t-' + a.tone + '">' + a.name + ' <b>' + a.exact + '°</b>' + (a.k > 1 ? ' <small>' + a.k + ' slices</small>' : '') + '</span>';
+      }).join('');
+      h += '<div class="rung t-' + tone + '">' +
+        '<div class="rung-id"><span class="rung-n">÷' + n + '</span><span class="rung-f">' + (n === 1 ? 'whole' : FACTORS[n]) + '</span></div>' +
+        '<div class="rung-slice">' + sliceTxt + '</div>' +
+        '<div class="rung-track" role="img" aria-label="' + n + ' slices of ' + sliceTxt + '">' + ticks + dots + '</div>' +
+        '<div class="rung-names">' + names + '</div></div>';
+    }
+    el.innerHTML = h;
+  })();
+
+  /* ---------------- gallery ---------------- */
+  (function gallery() {
+    var SUN = 75;
+    Object.keys(GROUPS).forEach(function (g) {
+      if (g === 'all') return;
+      var host = document.getElementById('g-' + g);
+      host.innerHTML = GROUPS[g].ids.map(function (id) {
+        var a = BY_ID[id];
+        var aria = a.name + ', ' + a.exact + ' degrees: from the Sun at 15° Gemini ' + (a.deg === 0 ? 'to the same degree' : 'to ' + landing(a, SUN));
+        return '<article class="card t-' + a.tone + '" id="card-' + id + '">' +
+          '<svg class="wheel" viewBox="0 0 400 400" role="img" aria-label="' + aria + '">' + RING + aspectLayer(SUN, [id], 'single') + '</svg>' +
+          '<div class="card-body">' +
+            '<div class="card-head"><span class="deg">' + a.exact + '°</span><h4>' + a.name + (a.alt ? ' <span class="alt">or ' + a.alt + '</span>' : '') + '</h4></div>' +
+            '<p class="frac">' + fracText(a) + '</p>' +
+            '<p class="tone"><span class="tone-chip">' + TONE_NAME[a.tone] + '</span>' + a.nature + '</p>' +
+            '<p class="desc">' + a.desc + '</p>' +
+            factsHTML(a, SUN) +
+            '<button type="button" class="text-btn" data-open="' + id + '">Move it on the big wheel</button>' +
+          '</div></article>';
+      }).join('');
+    });
+    document.querySelector('.gallery').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-open]');
+      if (!b) return;
+      var id = b.dataset.open;
+      state.group = BY_ID[id].group; state.id = null;
+      select(id);
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelector('.explorer').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    });
+  })();
+})();
+</script>
