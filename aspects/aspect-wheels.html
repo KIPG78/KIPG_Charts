@@ -226,6 +226,35 @@ p { margin: 0; }
   border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
 }
 
+.derive { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+@media (min-width: 900px) { .derive { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; } }
+.derive-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.derive-col h3 { font-size: 1.4rem; line-height: 1.15; }
+.derive-col > p { font-size: 1.02rem; line-height: 1.55; max-width: 34rem; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: st; display: flex; flex-direction: column; border-top: 1px solid var(--ink); }
+.steps li { counter-increment: st; display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); gap: .15rem .6rem; padding-block: .7rem; border-bottom: 1px solid var(--rule); }
+.steps li::before { content: counter(st); grid-row: span 2; font: 500 13px/1.6 var(--mono); color: var(--muted); }
+.steps .st { font: 500 11.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.steps .calc { font-size: 1.35rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.ftable { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--rule); }
+@media (min-width: 520px) { .ftable { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; } }
+.fr { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding-block: .45rem; border-bottom: 1px solid var(--rule); }
+.fr-name { font-size: 1rem; color: var(--c); }
+.fr-calc { font: 400 12.5px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fr-calc b { color: var(--ink); font-weight: 500; }
+.tri { width: 100%; max-width: 440px; height: auto; display: block; }
+.tri-circle { fill: var(--disc); stroke: var(--rule); stroke-width: 1; }
+.tri-rad { stroke: var(--ink); stroke-width: 1.2; }
+.tri-chord { stroke: var(--c); stroke-width: 1.8; stroke-dasharray: 5 4; }
+.tri-arc-o { fill: none; stroke: var(--c); stroke-width: 1.6; }
+.tri-arc { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.tri-deg { font: 500 13px var(--mono); text-anchor: middle; dominant-baseline: central; fill: var(--ink); paint-order: stroke; stroke: var(--disc); stroke-width: 4px; stroke-linejoin: round; }
+.tri-deg.o { fill: var(--c); }
+.tri-name { font: 500 10.5px var(--mono); letter-spacing: .06em; text-anchor: middle; dominant-baseline: central; fill: var(--muted); }
+.tri-sum { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tri-sum .o { color: var(--c); }
+.tri-note { font-size: 1rem; color: var(--muted); max-width: 34rem; }
+
 .ladder { display: flex; flex-direction: column; }
 .ladder-head { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
 .ladder-head h3 { font-size: 1.4rem; }
@@ -362,6 +391,27 @@ footer p { font-size: .95rem; color: var(--muted); max-width: 46rem; }
           <span class="t-talent">5, 10 · talent</span>
           <span class="t-subtle">7, 9, 11 · subtle</span>
         </div>
+      </div>
+    </div>
+
+    <div class="derive">
+      <div class="derive-col">
+        <h3>How 150° becomes 5 × 360° ÷ 12</h3>
+        <ol class="steps">
+          <li><span class="st">Take its share of the circle</span><span class="calc">150 ÷ 360</span></li>
+          <li><span class="st">Reduce the fraction</span><span class="calc">150/360 = 15/36 = 5/12</span></li>
+          <li><span class="st">Read it back as slices</span><span class="calc">5 × 360° ÷ 12 = 5 × 30° = 150°</span></li>
+        </ol>
+        <p>The bottom number (12) is how many slices the circle is cut into. The top number (5) is how many slices you count. Twelve slices of 30° are the twelve signs, which is why the quincunx sits five signs away. Doing the same for all fifteen gives every bottom number from 1 to 12.</p>
+        <div class="ftable" id="ftable"></div>
+      </div>
+      <div class="derive-col">
+        <h3>Where the 150° is measured</h3>
+        <p>A triangle’s three corners always add up to 180°, and that still holds here. The aspect is only one corner: the one at the center of the wheel, between the two lines running out to the planets. The dashed line on each wheel is the third side, from planet to planet.</p>
+        <div class="chips" id="tri-chips"></div>
+        <svg class="tri" id="tri" viewBox="0 0 340 205" role="img" aria-label="Triangle between the center and two planets"></svg>
+        <p class="tri-sum" id="tri-sum"></p>
+        <p class="tri-note" id="tri-note"></p>
       </div>
     </div>
 
@@ -835,6 +885,78 @@ footer p { font-size: .95rem; color: var(--muted); max-width: 46rem; }
         '<div class="rung-names">' + names + '</div></div>';
     }
     el.innerHTML = h;
+  })();
+
+  /* ---------------- derivation table ---------------- */
+  (function ftable() {
+    var el = document.getElementById('ftable');
+    el.innerHTML = ASPECTS.slice().sort(function (x, y) { return x.deg - y.deg; }).map(function (a) {
+      var whole = Math.abs(a.deg - Math.round(a.deg)) < 1e-9;
+      var calc = a.deg === 0 ? '0 ÷ 360 = <b>0</b>' : a.exact + ' ÷ 360 ' + (whole ? '=' : '≈') + ' <b>' + a.k + '/' + a.n + '</b>';
+      return '<div class="fr t-' + a.tone + '"><span class="fr-name">' + a.name + '</span><span class="fr-calc">' + calc + '</span></div>';
+    }).join('');
+  })();
+
+  /* ---------------- triangle: where the angle lives ---------------- */
+  (function triangle() {
+    var svgT = document.getElementById('tri'), sumEl = document.getElementById('tri-sum');
+    var noteEl = document.getElementById('tri-note'), chipsT = document.getElementById('tri-chips');
+    var W = 340, OX = 170, OY = 170, R = 150, SUN = 75;
+    var IDS = ['sextile', 'square', 'trine', 'quincunx', 'opposition'];
+    var cur = 'quincunx';
+    function P(x, y, r, d) { var t = rad(d); return [x + r * Math.cos(t), y - r * Math.sin(t)]; }
+    function arcD(x, y, r, a1, a2) {
+      var p = P(x, y, r, a1), q = P(x, y, r, a2);
+      return 'M' + f(p[0]) + ' ' + f(p[1]) + ' A' + r + ' ' + r + ' 0 0 0 ' + f(q[0]) + ' ' + f(q[1]);
+    }
+    function txt(cls, p, s) { return '<text class="' + cls + '" x="' + f(p[0]) + '" y="' + f(p[1]) + '">' + esc(s) + '</text>'; }
+    function clampX(x, s) { var half = s.length * 3.5 + 4; return Math.min(W - half, Math.max(half, x)); }
+    function draw() {
+      var a = BY_ID[cur], th = a.deg, SA = 90 - th / 2, qa = 90 + th / 2, corner = (180 - th) / 2;
+      var O = [OX, OY], S = P(OX, OY, R, SA), Q = P(OX, OY, R, qa);
+      var dSO = SA + 180, dQO = qa + 180;
+      var h = '<circle class="tri-circle" cx="' + OX + '" cy="' + OY + '" r="' + R + '"></circle>';
+      h += '<g class="t-' + a.tone + '">';
+      h += line(O, S, 'tri-rad') + line(O, Q, 'tri-rad') + line(S, Q, 'tri-chord');
+      var thin = th >= 150;
+      h += '<path class="tri-arc-o" d="' + arcD(OX, OY, thin ? 16 : 24, SA, qa) + '"></path>';
+      if (corner > 0) {
+        var rr = corner >= 40 ? 22 : 30, lr = corner >= 40 ? 38 : 54;
+        h += '<path class="tri-arc" d="' + arcD(S[0], S[1], rr, dSO - corner, dSO) + '"></path>';
+        h += '<path class="tri-arc" d="' + arcD(Q[0], Q[1], rr, dQO, dQO + corner) + '"></path>';
+        h += txt('tri-deg', P(S[0], S[1], lr, dSO - corner / 2), corner + '°');
+        h += txt('tri-deg', P(Q[0], Q[1], lr, dQO + corner / 2), corner + '°');
+      } else {
+        h += txt('tri-deg', P(S[0], S[1], 30, dSO + 35), '0°');
+        h += txt('tri-deg', P(Q[0], Q[1], 30, dQO - 35), '0°');
+      }
+      h += txt('tri-deg o', P(OX, OY, thin ? 28 : 40, 90), th + '°');
+      h += '<circle cx="' + OX + '" cy="' + OY + '" r="3" fill="var(--ink)"></circle>';
+      h += '<circle class="mk" cx="' + f(Q[0]) + '" cy="' + f(Q[1]) + '" r="5"></circle>';
+      h += '</g>';
+      h += '<circle class="sun-o" cx="' + f(S[0]) + '" cy="' + f(S[1]) + '" r="7.5"></circle><circle class="sun-c" cx="' + f(S[0]) + '" cy="' + f(S[1]) + '" r="2"></circle>';
+      h += txt('tri-name', [OX, OY + 18], 'CENTER');
+      var sName = 'SUN ' + fmtPos(SUN).toUpperCase();
+      h += txt('tri-name', [clampX(S[0], sName), S[1] - 18], sName);
+      var qName = fmtPos(SUN + th).toUpperCase();
+      h += txt('tri-name', [clampX(Q[0], qName), Q[1] - 18], qName);
+      svgT.innerHTML = h;
+      svgT.setAttribute('aria-label', 'Triangle from the Sun at 15° Gemini to ' + fmtPos(SUN + th) + ': ' + th + '° at the center, ' + corner + '° at each planet, 180° in total.');
+      sumEl.className = 'tri-sum t-' + a.tone;
+      sumEl.innerHTML = '<span class="o">' + th + '°</span> + ' + corner + '° + ' + corner + '° = 180°';
+      if (th === 180) noteEl.textContent = 'Flat. The Sun, the center and ' + fmtPos(SUN + th) + ' sit on one straight line, so the triangle collapses. Its 180° is the opposition itself.';
+      else if (th === 60) noteEl.textContent = 'Equilateral. All three corners are 60° and all three sides are the same length.';
+      else noteEl.textContent = 'Two sides are radii of the same circle, so they are equal and the two planet corners match: (180° − ' + th + '°) ÷ 2 = ' + corner + '° each.';
+      chipsT.innerHTML = IDS.map(function (id) {
+        var b = BY_ID[id];
+        return '<button type="button" class="chip-btn t-' + b.tone + '" data-tri="' + id + '" aria-pressed="' + (id === cur) + '">' + b.name + ' <span class="d">' + b.short + '°</span></button>';
+      }).join('');
+    }
+    chipsT.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-tri]');
+      if (b) { cur = b.dataset.tri; draw(); }
+    });
+    draw();
   })();
 
   /* ---------------- gallery ---------------- */
