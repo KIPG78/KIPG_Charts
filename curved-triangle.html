@@ -1,0 +1,454 @@
+<title>Flat to Curved Triangle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, exact, a teacher's model on the desk
+   IDEA a paper disc pressed onto a ball; the same triangle drawn flat, then curved
+   PICTURE live 3D sheet that bends from flat disc to hemisphere dome, the triangle and its three corners on it
+   COLOUR ultramarine field band, paper white, vermilion triangle, near-black ink
+   TYPE Inter Tight 700 + Inter
+   LAYOUT laptop: title row, picture two thirds left, control card one third right; phone: title, picture, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1014);--ink:light-dark(#15171c,#eef0f4);--mute:light-dark(#596070,#a3a9b7);--line:light-dark(#e1e4ea,#2a2f3a);--card:light-dark(#ffffff,#161920);--sea:light-dark(#2343e0,#8a9dff);--field:light-dark(#1f3bd6,#16248c);--tri:light-dark(#e0401f,#ff6b4f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--field);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.25rem)}
+.head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px 40px;align-items:end}
+h1,h2,h3{font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,4.4vw,52px)}
+.lead{margin:0;font-size:17px;color:rgba(255,255,255,.88);max-width:56ch}
+.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;margin-top:24px}
+.fig{position:relative;min-height:440px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.fig:active{cursor:grabbing}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.figbar{position:absolute;top:6px;right:6px;display:flex;gap:10px;align-items:center;font-size:13px;color:rgba(255,255,255,.85)}
+.cap{position:absolute;left:6px;bottom:4px;font-size:13px;color:rgba(255,255,255,.85)}
+.ghost{font:inherit;font-size:13px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 12px;cursor:pointer}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.card{background:var(--card);color:var(--ink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}
+.row output{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:500}
+input[type=range]{width:100%;margin:6px 0 4px;accent-color:var(--tri);height:28px}
+.presets,.chips{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:inherit;font-size:14px;min-height:38px;padding:6px 13px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,.ghost:focus-visible,input:focus-visible{outline:2px solid var(--tri);outline-offset:2px}
+.note{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.corners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-block:1px solid var(--line);padding-block:12px}
+.corners span,.small{display:block;font-size:13px;color:var(--mute)}
+.corners b{font:600 24px/1.2 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.total b{display:block;font:700 46px/1 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0}
+.total span{font-size:14px;color:var(--mute)}
+.meter{position:relative;height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{position:absolute;top:0;bottom:0}
+.mb{left:0;width:50%;background:var(--ink);opacity:.8}
+.mx{left:50%;background:var(--sea)}
+.ticks{position:relative;height:40px;font-size:13px;line-height:1.2;color:var(--mute)}
+.ticks span{position:absolute;top:8px;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.ticks span:last-child{transform:translateX(-100%);text-align:right}
+.share{margin:0;font-size:14px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--tri)}
+.wedge{fill:var(--tri);fill-opacity:.32;stroke:var(--tri);stroke-width:1.5;stroke-linejoin:round}
+.tfill{fill:var(--tri);fill-opacity:.16}
+.tedge{fill:none;stroke:var(--tri);stroke-width:3;stroke-linejoin:round}
+.vdot{fill:var(--tri);stroke:#fff;stroke-width:1.5}
+.grid{fill:none;stroke:#2343e0;stroke-opacity:.22}
+.rim{fill:none;stroke:#2343e0;stroke-opacity:.55;stroke-width:1.5}
+.chord{stroke:#1b1e26;stroke-width:1.6;stroke-dasharray:6 5;stroke-opacity:.75}
+.ghost-s{fill:rgba(255,255,255,.07);stroke:#fff;stroke-opacity:.6;stroke-dasharray:3 6;stroke-width:1.5}
+.lab{font:600 14px Inter,system-ui,sans-serif;fill:#1b1e26;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle}
+.pill rect{fill:#fff;stroke:#1b1e26;stroke-opacity:.18}
+.pill text{font:500 13px Inter,system-ui,sans-serif;fill:#1b1e26;text-anchor:middle;dominant-baseline:middle}
+.story h2{font-size:clamp(28px,3.4vw,40px);max-width:24ch;margin-bottom:10px}
+.intro{color:var(--mute);max-width:62ch;margin:0 0 16px;font-size:17px}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 48px;align-items:center;padding-block:32px;border-top:1px solid var(--line)}
+.art{margin:0}
+.art svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.txt h3{font-size:clamp(22px,2.4vw,28px);margin-bottom:12px}
+.txt p{margin:0 0 12px;max-width:62ch}
+.sum{font-variant-numeric:tabular-nums;font-weight:600}
+.law{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 48px;padding-block:32px;border-top:1px solid var(--line)}
+.chart{position:relative;height:300px}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+.formula{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px;font-size:15px}
+.formula p{margin:0 0 6px}
+.formula p:last-child{margin:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;margin-top:16px}
+th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:13px}
+tr.on td{background:color-mix(in srgb,var(--tri) 11%,transparent);font-weight:600}
+.close{border-top:1px solid var(--line);padding-top:28px;margin:8px 0 0;font:700 clamp(20px,2.2vw,26px)/1.3 'Inter Tight',Inter,sans-serif;letter-spacing:-.01em;max-width:44ch}
+svg text{font-family:Inter,system-ui,sans-serif}
+.f-tri{fill:color-mix(in srgb,var(--tri) 15%,transparent);stroke:var(--tri);stroke-width:3;stroke-linejoin:round}
+.f-w{fill:color-mix(in srgb,var(--tri) 32%,transparent);stroke:var(--tri);stroke-width:1.5;stroke-linejoin:round}
+.f-mk{fill:none;stroke:var(--ink);stroke-width:1.6}
+.f-mkd{stroke-dasharray:3 3}
+.f-ln{fill:none;stroke:var(--ink);stroke-width:2.5}
+.f-sea{fill:none;stroke:var(--sea);stroke-width:3}
+.f-arr{fill:none;stroke:var(--sea);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.f-dash{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:6 6}
+.f-sq{fill:color-mix(in srgb,var(--sea) 7%,transparent)}
+.f-ruler{fill:color-mix(in srgb,var(--ink) 6%,transparent);stroke:var(--ink);stroke-opacity:.35}
+.f-tk{stroke:var(--ink);stroke-opacity:.5}
+.f-t{font-size:15px;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.f-s{font-size:13px;fill:var(--mute);text-anchor:middle}
+.f-m{fill:var(--mute)}
+.f-b{font-weight:600}
+.g-ball{fill:color-mix(in srgb,var(--sea) 9%,var(--bg));stroke:var(--sea);stroke-opacity:.55;stroke-width:1.5}
+.g-back{fill:none;stroke:var(--sea);stroke-opacity:.18;stroke-dasharray:2 4}
+.g-eqb{fill:none;stroke:var(--sea);stroke-opacity:.45;stroke-dasharray:4 5;stroke-width:1.5}
+.g-grid{fill:none;stroke:var(--sea);stroke-opacity:.3}
+.g-eq{fill:none;stroke:var(--sea);stroke-width:2.5}
+.g-dot{fill:var(--ink)}
+.c-g{stroke:var(--line)}
+.c-y{font-size:13px;fill:var(--mute);text-anchor:end;dominant-baseline:middle}
+.c-x{font-size:13px;fill:var(--mute)}
+.c-a{fill:var(--sea);fill-opacity:.14}
+.c-l{fill:none;stroke:var(--sea);stroke-width:2.5}
+.c-d{stroke:var(--ink);stroke-opacity:.45;stroke-dasharray:3 4}
+.c-p{fill:var(--tri);stroke:var(--bg);stroke-width:2}
+.c-v{font-size:14px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+@media(max-width:860px){.head{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}.fig{min-height:400px}}
+@media(max-width:640px){.step,.law{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.fig{min-height:340px}.total b{font-size:40px}}
+</style>
+
+<section class="band hero">
+  <div class="wrap">
+    <div class="head">
+      <h1>Bend the paper and 180° becomes 270°</h1>
+      <p class="lead">The same corner, the same arm lengths. Drag the bend from flat paper to a ball: the top stays 90° while the two base corners open from 45° to 90°.</p>
+    </div>
+    <div class="stage">
+      <div class="fig" id="fig">
+        <svg id="scene" role="img" aria-label="Triangle drawn on a sheet that bends onto a ball"></svg>
+        <div class="figbar"><span>Drag to turn</span><button class="ghost" id="resetView" type="button">Reset view</button></div>
+        <span class="cap">The arms keep their length at every bend</span>
+      </div>
+      <aside class="card" aria-label="Controls and readings">
+        <div>
+          <div class="row"><label for="bend">Bend</label><output id="oBend" for="bend">67%</output></div>
+          <input id="bend" type="range" min="0" max="1000" value="667">
+          <div class="presets">
+            <button class="btn" type="button" data-t="0">Flat paper</button>
+            <button class="btn" type="button" data-t="0.6667">Two thirds</button>
+            <button class="btn" type="button" data-t="1">Ball</button>
+            <button class="btn" type="button" id="play">Play</button>
+          </div>
+          <p class="note" id="reach">Each arm curves through 60° of the ball.</p>
+        </div>
+        <div class="corners">
+          <div><span>Top</span><b id="vA">90.0°</b></div>
+          <div><span>Left</span><b id="vB">63.4°</b></div>
+          <div><span>Right</span><b id="vC">63.4°</b></div>
+        </div>
+        <div class="total">
+          <span>Corner total</span>
+          <b id="vSum">216.9°</b>
+          <span id="vExtra">180° + 36.9° from the bend</span>
+        </div>
+        <div>
+          <span class="small">Corners as a share of one full turn</span>
+          <div class="meter" aria-hidden="true"><i class="mb"></i><i class="mx" id="mx"></i></div>
+          <div class="ticks" aria-hidden="true"><span style="left:50%">180°<br>flat</span><span style="left:75%">270°<br>ball</span><span style="left:100%">360°<br>square</span></div>
+          <p class="share" id="vShare"></p>
+        </div>
+        <div>
+          <div class="row"><label for="apex">Top corner</label><output id="oA" for="apex">90°</output></div>
+          <input id="apex" type="range" min="30" max="150" step="1" value="90">
+          <label class="chk"><input type="checkbox" id="ruler" checked> Show the ruler line</label>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="band story">
+  <div class="wrap">
+    <h2>Where the three right angles hide</h2>
+    <p class="intro">Both of your hunches are right on flat paper. A ball changes one rule, and that one rule moves the total from 180° to 270°.</p>
+
+    <article class="step">
+      <figure class="art">
+        <svg viewBox="0 0 360 260" role="img" aria-label="Flat triangle with a 90 degree top corner and two 45 degree base corners, base drawn with a ruler">
+          <path class="f-tri" d="M180 36L60 156L300 156Z"/>
+          <path class="f-w" d="M60 156L96 156A36 36 0 0 0 85.5 130.5Z"/>
+          <path class="f-w" d="M300 156L264 156A36 36 0 0 1 274.5 130.5Z"/>
+          <path class="f-mk" d="M168.7 47.3L180 58.6L191.3 47.3"/>
+          <rect x="44" y="164" width="272" height="26" rx="3" class="f-ruler"/>
+          <line x1="50" y1="168" x2="310" y2="168" stroke-width="8" stroke-dasharray="1.5 10.5" class="f-tk"/>
+          <text class="f-s" x="180" y="186">ruler</text>
+          <text class="f-t f-b" x="180" y="84">90°</text>
+          <text class="f-t f-b" x="114" y="140">45°</text>
+          <text class="f-t f-b" x="246" y="140">45°</text>
+          <text class="f-t f-b" x="180" y="232">90° + 45° + 45° = 180°</text>
+        </svg>
+      </figure>
+      <div class="txt">
+        <h3>On paper, a ruler makes the base corners 45°</h3>
+        <p>Draw a right angle and walk the same distance along each arm. Join the two ends with a ruler. The ruler line cuts across at a slant, so each base corner comes out at 45°.</p>
+        <p class="sum">90° + 45° + 45° = 180°, the total for every triangle on flat paper.</p>
+      </div>
+    </article>
+
+    <article class="step">
+      <figure class="art">
+        <svg viewBox="0 0 360 270" role="img" aria-label="Two lines at 90 degrees to the same base stay parallel, so a fourth side is needed and the shape becomes a square">
+          <rect x="90" y="44" width="180" height="180" class="f-sq"/>
+          <path class="f-dash" d="M90 44H270"/>
+          <path class="f-ln" d="M90 224H270"/>
+          <path class="f-sea" d="M90 224V20M270 224V20"/>
+          <path class="f-arr" d="M82 32L90 18L98 32M262 32L270 18L278 32"/>
+          <path class="f-mk" d="M90 206H108V224M270 206H252V224"/>
+          <path class="f-mk f-mkd" d="M90 62H108V44M270 62H252V44"/>
+          <text class="f-t" x="180" y="37">4th side needed</text>
+          <text class="f-t" x="180" y="124">parallel:</text>
+          <text class="f-t" x="180" y="146">they never meet</text>
+          <text class="f-t f-b" x="132" y="214">90°</text>
+          <text class="f-t f-b" x="228" y="214">90°</text>
+          <text class="f-t f-b" x="180" y="258">4 × 90° = 360°</text>
+        </svg>
+      </figure>
+      <div class="txt">
+        <h3>Keep 90° at both ends and paper gives you a square</h3>
+        <p>Two lines standing at 90° on the same base are parallel on flat paper. They never meet, so a fourth side has to close the shape. That is the square you described, with four right angles.</p>
+        <p class="sum">4 × 90° = 360°. Flat paper has no room for a triangle with three right angles.</p>
+      </div>
+    </article>
+
+    <article class="step">
+      <figure class="art">
+        <svg id="globe" viewBox="0 0 360 300" role="img" aria-label="Globe with a triangle from the North Pole down two meridians to the equator, with a right angle at all three corners"></svg>
+      </figure>
+      <div class="txt">
+        <h3>On a ball, those parallel lines meet at the pole</h3>
+        <p>Stand on the equator and walk due north. A friend does the same a quarter of the way around the world. You both set off at 90° to the equator, as parallel as two paths can be, and you still meet at the North Pole, arriving from directions 90° apart.</p>
+        <p>So the three right angles sit at the North Pole and at the two spots where your paths leave the equator. The third side is the equator itself. On a ball it is the straightest path between your two starting points, and it meets each path square on. The 45° only shows up if you cut through the ball with a ruler.</p>
+        <p class="sum">90° + 90° + 90° = 270°. Each side is a quarter of the way around the ball, so the triangle is equilateral too.</p>
+      </div>
+    </article>
+
+    <article class="law">
+      <div>
+        <h3 style="font-size:clamp(22px,2.4vw,28px);margin-bottom:12px">The extra 90° is the curve the triangle encloses</h3>
+        <div class="chart" id="chart"><svg id="chartSvg" role="img" aria-label="Corner total rising from 180 degrees on flat paper to 270 degrees at full bend"></svg></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Bend</th><th>Base corners</th><th>Total</th><th>Extra</th><th>Share of ball</th></tr></thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="txt">
+        <p>One rule sits behind every number on this page. Subtract the flat 180° from the corner total, and what is left is the share of the ball the triangle covers, counted in a currency where the whole ball is worth 720°.</p>
+        <div class="formula">
+          <p><b>corner total = 180° + 720° × share of the ball covered</b></p>
+          <p>One eighth of a ball: 180° + 720° ÷ 8 = 270°</p>
+        </div>
+        <p>This is Girard's theorem, the ball-shaped case of Gauss–Bonnet: extra angle = area × curvature. Flat paper has zero curvature, so every flat triangle stops at 180°.</p>
+        <div class="formula">
+          <p><b>tan(base corner) = 1 ÷ (cos(arm reach) × tan(top corner ÷ 2))</b></p>
+          <p id="work"></p>
+        </div>
+        <p>As the arms reach 90° around the ball, cos falls to 0 and both base corners stand straight up at 90°, whatever the top corner is. So at full bend the total is always the top corner plus 180°:</p>
+        <div class="chips" id="chips"></div>
+        <p style="margin-top:14px">Why paper resists: press a paper disc onto the ball and its rim has to shrink. At this bend the rim is <b id="rim">83%</b> of its flat length; at full bend, 64%. That missing edge is the curvature, and the corners gain exactly the curvature the triangle encloses.</p>
+      </div>
+    </article>
+
+    <p class="close">Flat to curved in one line: paper holds a triangle's corners at half a turn, and a ball adds 1° for every 1/720 of its surface the triangle covers.</p>
+  </div>
+</section>
+
+<script>
+{
+const D=Math.PI/180,$=s=>document.querySelector(s);
+const st={t:2/3,a:90,yaw:0,pitch:0,ruler:true};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,s)=>a+(b-a)*s;
+const sstep=(a,b,x)=>{const s=clamp((x-a)/(b-a),0,1);return s*s*(3-2*s)};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const nrm=a=>mul(a,1/Math.hypot(a[0],a[1],a[2]));
+const unit=(p,l)=>[Math.sin(p)*Math.cos(l),Math.sin(p)*Math.sin(l),Math.cos(p)];
+const tang=(P,Q)=>nrm(add(Q,mul(P,-dot(P,Q))));
+const slerp=(P,Q,s)=>{const w=Math.acos(clamp(dot(P,Q),-1,1));if(w<1e-12)return P;const k=1/Math.sin(w);return add(mul(P,Math.sin((1-s)*w)*k),mul(Q,Math.sin(s*w)*k))};
+const walk=(P,d,g)=>add(mul(P,Math.cos(g)),mul(d,Math.sin(g)));
+const fmt=x=>(Math.abs(x)<0.05?0:x).toFixed(1)+'°';
+const xy=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+const poly=a=>'M'+a.map(xy).join('L');
+const view=(az,el)=>({v:[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)],r:[-Math.sin(az),Math.cos(az),0],u:[-Math.sin(el)*Math.cos(az),-Math.sin(el)*Math.sin(az),Math.cos(el)]});
+
+/* Isosceles triangle: apex at the pole, arms of length 1 along two meridians a degrees apart.
+   Bend t maps to arm reach th = t*90deg on a ball of radius 1/th. */
+function solve(t,aDeg){
+  const a=aDeg*D,th=Math.max(t*Math.PI/2,1e-4),A=[0,0,1],B=unit(th,0),C=unit(th,a);
+  const base=Math.acos(clamp(dot(tang(B,A),tang(B,C)),-1,1));
+  const E=Math.max(0,a+2*base-Math.PI);
+  return{th,a,A,B,C,base:base/D,sum:180+E/D,E:E/D,share:E/(4*Math.PI)};
+}
+
+const fig=$('#fig'),scene=$('#scene');
+function drawScene(){
+  const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+  const g=solve(st.t,st.a),th=g.th,R=1/th;
+  const el=clamp(lerp(62,30,st.t)+st.pitch,12,85)*D,az=(st.a/2+st.yaw)*D;
+  const{v,r,u}=view(az,el);
+  const Lt=nrm(add(add(mul(v,.55),mul(u,.75)),mul(r,-.35)));
+  const pr=U=>{const p=[U[0]*R,U[1]*R,(U[2]-1)*R];return[dot(p,r),dot(p,u)]};
+  const NR=8,NL=48,dl=2*Math.PI/NL,grid=[];
+  for(let i=0;i<=NR;i++){const row=[];for(let j=0;j<NL;j++)row.push(unit(th*i/NR,j*dl));grid.push(row)}
+  const G=grid.map(row=>row.map(pr));
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  grid.forEach((row,i)=>row.forEach((U,j)=>{if(dot(U,v)>-0.02){const[X,Y]=G[i][j];x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}}));
+  const w=sstep(.5,.95,st.t),gc=-R*Math.cos(el);
+  if(w>0){x0=Math.min(x0,lerp(x0,-R,w));x1=Math.max(x1,lerp(x1,R,w));y0=Math.min(y0,lerp(y0,gc-R,w));y1=Math.max(y1,lerp(y1,gc+R,w))}
+  const mt=46,mb=30,ms=16,s=Math.min(W-2*ms,H-mt-mb)/2.05;
+  const ox=W/2-s*(x0+x1)/2,oy=mt+(H-mt-mb)/2+s*(y0+y1)/2;
+  const S=p=>[ox+s*p[0],oy-s*p[1]],P=U=>S(pr(U));
+
+  let quads='';
+  for(let i=0;i<NR;i++)for(let j=0;j<NL;j++){
+    const n=unit(th*(i+.5)/NR,(j+.5)*dl);if(dot(n,v)<=0)continue;
+    const f=(1-clamp(dot(n,Lt),0,1))*.85,c=`rgb(${Math.round(255-f*110)},${Math.round(255-f*95)},${Math.round(255-f*30)})`,j2=(j+1)%NL;
+    quads+=`<path d="${poly([G[i][j],G[i+1][j],G[i+1][j2],G[i][j2]].map(S))}Z" fill="${c}" stroke="${c}" stroke-width=".8"/>`;
+  }
+  const seg=(a,b,pa,pb)=>dot(nrm(add(a,b)),v)>0?`M${xy(S(pa))}L${xy(S(pb))}`:'';
+  let gl='',rim='';
+  for(let j=0;j<NL;j+=2)for(let i=0;i<NR;i++)gl+=seg(grid[i][j],grid[i+1][j],G[i][j],G[i+1][j]);
+  for(const i of[2,4,6])for(let j=0;j<NL;j++){const j2=(j+1)%NL;gl+=seg(grid[i][j],grid[i][j2],G[i][j],G[i][j2])}
+  for(let j=0;j<NL;j++){const j2=(j+1)%NL;rim+=seg(grid[NR][j],grid[NR][j2],G[NR][j],G[NR][j2])}
+
+  const N=40,T=[];
+  for(let k=0;k<=N;k++)T.push(unit(th*k/N,0));
+  for(let k=1;k<=N;k++)T.push(slerp(g.B,g.C,k/N));
+  for(let k=N-1;k>0;k--)T.push(unit(th*k/N,g.a));
+  const triD=poly(T.map(P))+'Z';
+
+  const labs=[];
+  const corner=(Pv,Q1,Q2,deg)=>{
+    const t1=tang(Pv,Q1),t2=tang(Pv,Q2),d=nrm(add(t1,t2));
+    let o;
+    if(Math.abs(deg-90)<0.5){const q=.1*th;o=`<path class="wedge" d="${poly([Pv,walk(Pv,t1,q),walk(Pv,d,q*Math.SQRT2),walk(Pv,t2,q)].map(P))}Z"/>`}
+    else{const q=.15*th,a=[Pv];for(let k=0;k<=16;k++)a.push(walk(Pv,slerp(t1,t2,k/16),q));o=`<path class="wedge" d="${poly(a.map(P))}Z"/>`}
+    labs.push([P(walk(Pv,d,.32*th)),fmt(deg)]);
+    return o;
+  };
+  const wedges=corner(g.A,g.B,g.C,st.a)+corner(g.B,g.A,g.C,g.base)+corner(g.C,g.A,g.B,g.base);
+  const dots=[g.A,g.B,g.C].map(U=>{const p=P(U);return`<circle class="vdot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4"/>`}).join('');
+
+  const pB=P(g.B),pC=P(g.C),m1=[(pB[0]+pC[0])/2,(pB[1]+pC[1])/2],m2=P(slerp(g.B,g.C,.5));
+  const dx=m2[0]-m1[0],dy=m2[1]-m1[1],sep=Math.hypot(dx,dy);
+  const pill=(x,y,txt)=>{const pw=txt.length*7+18;return`<g class="pill"><rect x="${(x-pw/2).toFixed(1)}" y="${(y-12).toFixed(1)}" width="${pw}" height="24" rx="12"/><text x="${x.toFixed(1)}" y="${(y+.5).toFixed(1)}">${txt}</text></g>`};
+  let chord='',pills='';
+  if(st.ruler&&st.t>0.02)chord=`<line class="chord" x1="${pB[0].toFixed(1)}" y1="${pB[1].toFixed(1)}" x2="${pC[0].toFixed(1)}" y2="${pC[1].toFixed(1)}"/>`;
+  if(st.ruler&&sep>6){const ux=dx/sep,uy=dy/sep;pills=pill(m1[0]-ux*18,m1[1]-uy*18,'ruler line')+pill(m2[0]+ux*20,m2[1]+uy*20,'surface line')}
+  const gS=S([0,gc]);
+  const ghost=w>0?`<circle class="ghost-s" cx="${gS[0].toFixed(1)}" cy="${gS[1].toFixed(1)}" r="${(R*s).toFixed(1)}" style="opacity:${(w*.9).toFixed(2)}"/>`:'';
+
+  scene.innerHTML=ghost+quads+`<path class="grid" d="${gl}"/><path class="rim" d="${rim}"/><path class="tfill" d="${triD}"/>`+chord+`<path class="tedge" d="${triD}"/>`+wedges+dots+labs.map(([p,t])=>`<text class="lab" x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}">${t}</text>`).join('')+pills;
+  scene.setAttribute('aria-label',`Triangle at ${Math.round(st.t*100)}% bend. Corners ${fmt(st.a)}, ${fmt(g.base)} and ${fmt(g.base)}; total ${fmt(g.sum)}.`);
+}
+
+function globe(){
+  const S=116,cx=180,cy=166,{v,r,u}=view(45*D,24*D);
+  const P=U=>[cx+S*dot(U,r),cy-S*dot(U,u)];
+  const lines=(fn,n)=>{let f='',b='';for(let k=0;k<n;k++){const a=fn(k/n),c=fn((k+1)/n),sg=`M${xy(P(a))}L${xy(P(c))}`;if(dot(nrm(add(a,c)),v)>0)f+=sg;else b+=sg}return[f,b]};
+  let gf='',gb='';
+  for(let l=0;l<360;l+=30){const[f,b]=lines(x=>unit(x*Math.PI,l*D),36);gf+=f;gb+=b}
+  for(const c of[30,60,120,150]){const[f,b]=lines(x=>unit(c*D,x*2*Math.PI),72);gf+=f;gb+=b}
+  const[ef,eb]=lines(x=>unit(Math.PI/2,x*2*Math.PI),96);
+  const A=[0,0,1],B=[1,0,0],C=[0,1,0],T=[];
+  for(let k=0;k<=30;k++)T.push(unit(k/30*Math.PI/2,0));
+  for(let k=1;k<=30;k++)T.push(unit(Math.PI/2,k/30*Math.PI/2));
+  for(let k=29;k>0;k--)T.push(unit(k/30*Math.PI/2,Math.PI/2));
+  let mk='',lb='';
+  for(const[p,q1,q2]of[[A,B,C],[B,A,C],[C,A,B]]){
+    const t1=tang(p,q1),t2=tang(p,q2),d=nrm(add(t1,t2)),q=.15,L=P(walk(p,d,.42));
+    mk+=`<path class="f-w" d="${poly([p,walk(p,t1,q),walk(p,d,q*Math.SQRT2),walk(p,t2,q)].map(P))}Z"/>`;
+    lb+=`<text class="f-t f-b" x="${L[0].toFixed(1)}" y="${(L[1]+5).toFixed(1)}">90°</text>`;
+  }
+  const pole=P(A),eq=P(unit(Math.PI/2,120*D));
+  $('#globe').innerHTML=`<circle cx="${cx}" cy="${cy}" r="${S}" class="g-ball"/><path d="${gb}" class="g-back"/><path d="${eb}" class="g-eqb"/><path d="${gf}" class="g-grid"/><path d="${ef}" class="g-eq"/><path d="${poly(T.map(P))}Z" class="f-tri"/>${mk}${lb}<circle cx="${pole[0].toFixed(1)}" cy="${pole[1].toFixed(1)}" r="4" class="g-dot"/><text class="f-t" x="180" y="${(pole[1]-14).toFixed(1)}">North Pole</text><text class="f-t f-m" x="${Math.min(318,eq[0]+24).toFixed(1)}" y="${(eq[1]+24).toFixed(1)}">Equator</text>`;
+}
+
+const cbox=$('#chart'),csvg=$('#chartSvg');
+function drawChart(){
+  const W=cbox.clientWidth,H=cbox.clientHeight;if(!W||!H)return;
+  const m={l:48,r:16,t:16,b:34},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const X=t=>m.l+t*iw,Y=v=>m.t+ih-(v-180)/st.a*ih;
+  const pts=[];for(let k=0;k<=80;k++){const t=k/80;pts.push([X(t),Y(solve(t,st.a).sum)])}
+  const d=pts.map(xy).join('L');
+  let o='';
+  [180,180+st.a/2,180+st.a].forEach(v=>{o+=`<line class="c-g" x1="${m.l}" x2="${W-m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="c-y" x="${m.l-8}" y="${Y(v).toFixed(1)}">${+v.toFixed(1)}°</text>`});
+  [[0,'flat'],[1/3,'⅓'],[2/3,'⅔'],[1,'full bend']].forEach(([t,l],i)=>{o+=`<text class="c-x" x="${X(t).toFixed(1)}" y="${H-10}" text-anchor="${i===0?'start':i===3?'end':'middle'}">${l}</text>`});
+  o+=`<path class="c-a" d="M${X(0)},${Y(180)}L${d}L${X(1)},${Y(180)}Z"/><path class="c-l" d="M${d}"/>`;
+  const g=solve(st.t,st.a),px=X(st.t),py=Y(g.sum);
+  o+=`<line class="c-d" x1="${m.l}" x2="${px.toFixed(1)}" y1="${py.toFixed(1)}" y2="${py.toFixed(1)}"/><line class="c-d" x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${py.toFixed(1)}" y2="${Y(180).toFixed(1)}"/><circle class="c-p" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6"/>`;
+  o+=`<text class="c-v" x="${m.l+8}" y="${(py-9).toFixed(1)}">corner total ${fmt(g.sum)}</text>`;
+  csvg.innerHTML=o;
+}
+
+function fillTable(){
+  $('#tb').innerHTML=[[0,'Flat'],[1/3,'⅓'],[2/3,'⅔'],[1,'Full']].map(([t,l])=>{const g=solve(t,st.a);return`<tr${Math.abs(t-st.t)<0.006?' class="on"':''}><td>${l}</td><td>${fmt(g.base)}</td><td>${fmt(g.sum)}</td><td>${fmt(g.E)}</td><td>${(g.share*100).toFixed(2)}%</td></tr>`}).join('');
+}
+
+function update(){
+  const g=solve(st.t,st.a),reach=st.t*90;
+  $('#oBend').textContent=Math.round(st.t*100)+'%';
+  $('#oA').textContent=st.a+'°';
+  $('#reach').textContent=st.t<.005?'Flat paper: the arms lie on a sheet.':st.t>.995?'Each arm curves through 90° of the ball, from the pole to the equator.':`Each arm curves through ${reach.toFixed(0)}° of the ball. Pole to equator is 90°.`;
+  $('#vA').textContent=fmt(st.a);$('#vB').textContent=fmt(g.base);$('#vC').textContent=fmt(g.base);
+  $('#vSum').textContent=fmt(g.sum);
+  $('#vExtra').textContent=g.E<0.05?'180°, the flat-paper total':`180° + ${fmt(g.E)} from the bend`;
+  $('#mx').style.width=(g.E/360*100)+'%';
+  $('#vShare').textContent=g.E<0.05?'No bend, no extra: the corners make exactly half a turn.':`The triangle covers ${(g.share*100).toFixed(2)}% of its ball, and ${(g.share*100).toFixed(2)}% × 720° = ${fmt(g.E)}.`;
+  const c=Math.cos(reach*D),half=st.a/2,ta=Math.tan(half*D),hs=half%1?half.toFixed(1):half.toFixed(0);
+  $('#work').textContent=c<1e-3?`Now: cos 90° = 0, so the right side has no limit and each base corner is 90°.`:`Now: tan(${fmt(g.base)}) = 1 ÷ (cos ${reach.toFixed(0)}° × tan ${hs}°) = 1 ÷ (${c.toFixed(3)} × ${ta.toFixed(3)}) = ${(1/(c*ta)).toFixed(3)}`;
+  const thr=reach*D;$('#rim').textContent=Math.round((thr<1e-6?1:Math.sin(thr)/thr)*100)+'%';
+  $('#chips').innerHTML=[30,60,90,120,150].map(a=>`<button class="btn${a===st.a&&st.t>.995?' on':''}" type="button" data-a="${a}">${a}° top → ${180+a}°</button>`).join('');
+  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.t-st.t)<0.006));
+  fillTable();drawChart();drawScene();
+}
+
+const clampView=()=>{const lim=Math.max(0,85-st.a/2);st.yaw=clamp(st.yaw,-lim,lim);st.pitch=clamp(st.pitch,-50,50)};
+let raf=0;
+const stop=()=>{if(raf){cancelAnimationFrame(raf);raf=0}$('#play').textContent='Play'};
+const setT=t=>{st.t=clamp(t,0,1);$('#bend').value=Math.round(st.t*1000);update()};
+$('#bend').addEventListener('input',e=>{stop();st.t=e.target.value/1000;update()});
+$('#apex').addEventListener('input',e=>{st.a=+e.target.value;clampView();update()});
+$('#ruler').addEventListener('change',e=>{st.ruler=e.target.checked;drawScene()});
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{stop();setT(+b.dataset.t)}));
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;stop();st.a=+b.dataset.a;$('#apex').value=st.a;clampView();setT(1)});
+$('#resetView').addEventListener('click',()=>{st.yaw=0;st.pitch=0;drawScene()});
+$('#play').addEventListener('click',()=>{
+  if(raf){stop();return}
+  const target=st.t<0.999?1:0;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){setT(target);return}
+  $('#play').textContent='Pause';
+  let last=performance.now();
+  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const dir=target>st.t?1:-1;st.t=clamp(st.t+dir*dt/3,0,1);
+    const done=dir>0?st.t>=target:st.t<=target;if(done)st.t=target;
+    $('#bend').value=Math.round(st.t*1000);update();
+    if(done){raf=0;$('#play').textContent='Play'}else raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+});
+let drag=null;
+fig.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,yaw:st.yaw,pitch:st.pitch};try{fig.setPointerCapture(e.pointerId)}catch(_){}});
+fig.addEventListener('pointermove',e=>{if(!drag)return;st.yaw=drag.yaw-(e.clientX-drag.x)*.35;st.pitch=drag.pitch+(e.clientY-drag.y)*.3;clampView();drawScene()});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>fig.addEventListener(n,()=>{drag=null}));
+
+globe();update();
+const roScene=new ResizeObserver(()=>drawScene());roScene.observe(fig);
+const roChart=new ResizeObserver(()=>drawChart());roChart.observe(cbox);
+}
+</script>
