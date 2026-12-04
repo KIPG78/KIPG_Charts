@@ -62,6 +62,20 @@ def wrap(text, face, size, width):
 
 
 out = []
+LAYERS = []          # named groups -> separate layers in the PSD
+_open = [False]
+
+
+def layer(name):
+    """Close the current <g> layer (if any) and open a new named one."""
+    if _open[0]:
+        out.append("</g>")
+        _open[0] = False
+    if name:
+        LAYERS.append(name)
+        out.append(f'<g id="layer-{len(LAYERS):02d}" data-name="{escape(name)}">')
+        _open[0] = True
+
 
 
 def T(x, y, s, face="sans", size=28, fill=INK, anchor="start", extra=""):
@@ -139,12 +153,14 @@ out.append(f'''<defs>
   <stop offset="0" stop-color="{BLUE}" stop-opacity=".22"/><stop offset="1" stop-color="{BLUE}" stop-opacity="0"/></radialGradient>
 <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
   <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<rect width="{W}" height="{H}" fill="url(#bg)"/>
-<rect width="{W}" height="{H}" fill="url(#gMinor)"/>
-<rect width="{W}" height="{H}" fill="url(#gMajor)"/>''')
+</defs>''')
+layer("Background")
+out.append(f'<rect width="{W}" height="{H}" fill="url(#bg)"/>')
+layer("Blueprint grid")
+out.append(f'<rect width="{W}" height="{H}" fill="url(#gMinor)"/><rect width="{W}" height="{H}" fill="url(#gMajor)"/>')
 
 # frame with ruler ticks
+layer("Frame & ruler ticks")
 out.append(f'<rect x="40" y="40" width="{W-80}" height="{H-80}" fill="none" stroke="{LINE}" stroke-opacity=".45" stroke-width="2"/>')
 out.append(f'<rect x="54" y="54" width="{W-108}" height="{H-108}" fill="none" stroke="{LINE}" stroke-opacity=".25" stroke-width="1"/>')
 ticks = []
@@ -157,6 +173,7 @@ for y in range(80, H - 40, 40):
 out.append(f'<path d="{" ".join(ticks)}" stroke="{LINE}" stroke-opacity=".4" stroke-width="1.2"/>')
 
 # ---- the wheel ---------------------------------------------------------------
+layer("Wheel rings & degree ticks")
 out.append(f'<circle cx="{CX}" cy="{CY}" r="330" fill="url(#hubGlow)"/>')
 for r, w, o in [(950, 1, .35), (940, 2, .55), (868, 1.2, .5), (300, 1.4, .45)]:
     out.append(f'<circle cx="{CX}" cy="{CY}" r="{r}" fill="none" stroke="{LINE}" stroke-width="{w}" stroke-opacity="{o}"/>')
@@ -174,6 +191,7 @@ for i in range(144):
 out.append(f'<path d="{" ".join(tk)}" stroke="{LINE}" stroke-opacity=".45" stroke-width="1.2"/>')
 
 # spokes
+layer("Spokes")
 for k in range(24):
     a = k * 15
     x1, y1 = pol(310, a)
@@ -184,6 +202,7 @@ for k in range(24):
         out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{LINE}" stroke-opacity=".16" stroke-width="1.4"/>')
 
 # spoke labels
+layer("Spoke labels")
 for k in range(24):
     lab = 24 if k == 0 else k
     x, y = pol(908, k * 15)
@@ -195,6 +214,7 @@ for k in range(24):
 
 # inner geometry: divisor polygons (composite structure) + 8-point prime star
 RP = 288
+layer("Hub - divisor polygons & prime star")
 for d, o in [(2, .22), (3, .32), (4, .38), (6, .5), (8, .62)]:
     pts = " ".join("%.1f,%.1f" % pol(RP, k * 15) for k in range(0, 24, d))
     out.append(f'<polygon points="{pts}" fill="none" stroke="{LINE}" stroke-opacity="{o}" stroke-width="1.5"/>')
@@ -229,15 +249,20 @@ def spiral_path(t0, t1, step=0.08):
     return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
 
 
+layer("Counting spiral")
 out.append(f'<path d="{spiral_path(1, N)}" fill="none" stroke="{LINE}" stroke-opacity=".28" stroke-width="1.6"/>')
+layer("Twin-prime arcs")
 for p in TWINS:
     out.append(f'<path d="{spiral_path(p, p + 2)}" fill="none" stroke="{AMBER_HI}" stroke-opacity=".9" stroke-width="4" stroke-linecap="round"/>')
 
 # number nodes
 NODE_R = 23
+layer(None)
+main_out, buckets = out, {"out": [], "hidden": [], "prime": []}
 for n in range(1, N + 1):
     x, y = pol(radius(n), angle(n))
     k = kind(n)
+    out = buckets["hidden" if k == "unit" else k]
     s = str(n)
     fs = 22 if n < 100 else 19
     if k == "prime":
@@ -259,6 +284,13 @@ for n in range(1, N + 1):
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="14" fill="{BG}" fill-opacity=".85"/>')
         T(x, y + 7, s, "sans", 19, INK3, "middle")
 
+out = main_out
+for _name, _key in [("Numbers - ruled out by 2 or 3", "out"),
+                    ("Numbers - composites on bright spokes", "hidden"),
+                    ("Numbers - primes", "prime")]:
+    layer(_name)
+    out.extend(buckets[_key])
+
 # ---- left column: how the wheel is built --------------------------------------
 LX, LW = 120, 780
 
@@ -272,11 +304,13 @@ def heading(x, y, text, width):
     return para(x + 70, y, text, "sans-sb", 36, width - 70, INK, 46)
 
 
+layer("Title")
 T(LX, 168, "NUMBER GEOMETRY · MODULO 24", "mono", 24, BLUE, extra='letter-spacing="5"')
 T(LX, 280, "The Wheel of 24", "display", 104, INK)
 y = para(LX, 346, "How two primes organise every other prime — and why the composites follow the same map.", "sans", 31, LW, INK2, 44)
 
 # step 1
+layer("Step 1 - wind the numbers")
 y += 52
 badge(LX, y, 1)
 y = heading(LX, y, "Wind the numbers onto 24 spokes", LW)
@@ -303,6 +337,7 @@ y = cy0 + 66
 T(LX + 70, y, "Spoke 1, read outward", "mono", 19, INK3)
 
 # step 2
+layer("Step 2 - two thirds ruled out")
 y += 78
 badge(LX, y, 2)
 y = heading(LX, y, "2 and 3 sweep away two thirds", LW)
@@ -333,6 +368,7 @@ y += 40
 T(LX + 70, y, "−⅙: spokes 6, 12, 18, 24 were counted twice", "mono", 19, INK3)
 
 # step 3
+layer("Step 3 - bright spokes")
 y += 80
 badge(LX, y, 3)
 y = heading(LX, y, "Every prime after 3 is on a bright spoke", LW)
@@ -345,6 +381,7 @@ for i, (big, lab) in enumerate(stats):
     T(x0, y + 30, big, "display", 72, AMBER_HI if i == 1 else INK)
     para(x0, y + 72, lab, "sans", 23, sw - 24, INK2, 31)
 
+layer("Note - why 24")
 # why 24: the bridge from "how it's built" to "what it reveals"
 y += 190
 bx0, bw = LX + 70, LW - 70
@@ -360,6 +397,7 @@ LEFT_END = y + bh_
 # ---- right column: what the wheel reveals ---------------------------------------
 RX, RW = 2940, 780
 y = 168
+layer("Step 4 - multiplication table")
 badge(RX, y, 4)
 y = heading(RX, y, "Composites on bright spokes are built from bright spokes", RW)
 y = para(RX + 70, y + 4, "25 = 5×5, 35 = 5×7, 91 = 7×13. Multiply any two bright spokes and you land on a bright spoke again — the table below never leaves the set.", "sans", 27, RW - 70, INK2, 39)
@@ -383,6 +421,7 @@ y += 9 * c + 30
 T(RX + 70, y, "cell = a × b, remainder after ÷ 24", "mono", 19, INK3)
 
 # step 5
+layer("Step 5 - squares land on spoke 1")
 y += 70
 badge(RX, y, 5)
 y = heading(RX, y, "Primes past 3, squared, land on spoke 1", RW)
@@ -397,6 +436,7 @@ y += 3 * 38 + 12
 y = para(RX + 70, y, "p − 1 and p + 1 are neighbouring even numbers, so their product holds 8. One of p − 1, p, p + 1 is a multiple of 3. 8 × 3 = 24. That is the table's diagonal of 1s.", "sans", 27, RW - 70, INK2, 39)
 
 # step 6: diminishing returns of wheel sieves
+layer("Step 6 - diminishing returns")
 y += 40
 badge(RX, y, 6)
 y = heading(RX, y, "The first two primes do most of the work", RW)
@@ -431,12 +471,14 @@ RIGHT_END = y
 
 # ---- callouts in the wheel's corners ---------------------------------------------
 # top-right: spoke 1 collects squares
+layer("Callout - spoke 1")
 sx1, sy1 = pol(908, 15)
 out.append(f'<path d="M{sx1+30:.1f} {sy1:.1f}H2412" stroke="{INK3}" stroke-width="1.4" fill="none"/>')
 out.append(f'<circle cx="{sx1+30:.1f}" cy="{sy1:.1f}" r="3.5" fill="{INK3}"/>')
 para(2424, sy1 + 9, "Spoke 1 collects the squares of primes: 25, 49, 121 here; 169, 289, 361 further out.", "sans", 25, 430, INK2, 35)
 
 # top-left: twin primes
+layer("Callout - twin primes")
 T(1000, 168, "TWIN PRIMES", "mono", 19, AMBER_HI, extra='letter-spacing="3"')
 para(1000, 206, "Amber arcs join primes two apart. They always straddle a multiple of 6.", "sans", 25, 380, INK2, 35)
 t = 138.7
@@ -445,10 +487,12 @@ out.append(f'<path d="M1190 320L{ax:.1f} {ay:.1f}" stroke="{INK3}" stroke-width=
 out.append(f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="5" fill="{AMBER_HI}" stroke="{BG}" stroke-width="2"/>')
 
 # bottom-left: how to read the spiral
+layer("Callout - reading the spiral")
 T(1000, 1900, "READING THE SPIRAL", "mono", 19, BLUE, extra='letter-spacing="3"')
 para(1000, 1938, "1, 2, 3 … clockwise from the top. Six laps of 24 reach 144.", "sans", 25, 400, INK2, 35)
 
 # bottom-right: legend
+layer("Legend")
 lx, ly = 2470, 1838
 T(lx, ly, "LEGEND", "mono", 19, INK3, extra='letter-spacing="3"')
 items = [("prime", "prime"), ("hidden", "composite on a bright spoke"), ("out", "ruled out by 2 or 3")]
@@ -462,6 +506,8 @@ for i, (k, lab) in enumerate(items):
     else:
         T(xx, yy + 7, "18", "sans", 18, INK3, "middle")
     T(lx + 58, yy + 8, lab, "sans", 23, INK2)
+
+layer(None)
 
 # ---- fonts: subset + embed so the SVG renders identically anywhere -------------
 faces = []
@@ -487,4 +533,7 @@ svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBo
 with open("wheel-of-24.svg", "w") as f:
     f.write(svg)
 print("wrote wheel-of-24.svg", len(svg) // 1024, "KB; left ends", round(LEFT_END), "right ends", round(RIGHT_END))
-print("twins:", TWINS)
+import json
+with open("layers.json", "w") as f:
+    json.dump(LAYERS, f, indent=1)
+print(len(LAYERS), "layers")
