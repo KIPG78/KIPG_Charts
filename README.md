@@ -4,7 +4,8 @@ Constellation and beyond
 ## Fortune as Ascendant
 
 `fortune_chart.py` takes a natal chart, finds the Part of Fortune, and re-casts the
-chart so the Fortune is the Ascendant. It prints the result, and can also write it
+chart so the Fortune is the Ascendant, in the tropical, sidereal and draconic
+zodiacs. It prints the result, and can also write it
 as JSON and as a page with the wheel, the tables and the pattern behind them.
 
 ```
@@ -19,13 +20,45 @@ houses in the Krusinski-Pisa-Goelzer system.
 1. **Find the Fortune.**
    Day chart (Sun above the horizon): `Fortune = Ascendant + Moon - Sun`
    Night chart: `Fortune = Ascendant + Sun - Moon`
-2. **Turn the wheel.** The Fortune becomes the Ascendant. No planet moves: every
-   sign, degree and aspect stays as it was. Only the horizon moves.
-3. **Read the new houses.** Three ways of counting them are given:
+2. **Bring it to the Ascendant.** A chart is three rings: the houses, the signs
+   and the planets. Moving any one of them against the other two brings the
+   Fortune and the Ascendant together. With `arc = Fortune - Ascendant`:
+
+   | Move | Degree | House | Result |
+   | --- | --- | --- | --- |
+   | Turn the houses | stays | `(longitude - Fortune) // 30 + 1` | the Fortune sits on the Ascendant |
+   | Slide the signs | `+ arc` | stays | the Ascendant reads the Fortune's degree |
+   | Carry the planets | `- arc` | follows the planet | the Fortune reads the Ascendant's degree |
+
+   Aspects are the same in all three, because every body moves by the same amount.
+3. **Read the new degrees and houses.** The output gives, for each body, its natal
+   degree, the degree after each move, and its natal and turned house. Turned
+   houses are counted three ways:
    - `equal`: each house is 30°, counted from the Fortune degree
    - `whole`: each sign is one house, and the Fortune's sign is the 1st
    - `krusinski`: the Krusinski houses for the moment the Fortune degree rises
      at the birthplace (needs `latitude` in the chart file)
+
+### Zodiacs
+
+A zodiac only decides where 0° Aries sits, so each one is a single subtraction:
+
+```
+sidereal = tropical - ayanamsa
+draconic = tropical - North Node
+```
+
+The script lists the tropical zodiac, one sidereal zodiac for each ayanamsa in the
+chart file, and one draconic zodiac for each North Node among the bodies. `-z`
+picks the zodiac of the printed table; the page has a switch for all of them.
+
+```
+python3 fortune_chart.py examples/sample_chart.json -z sidereal_lahiri
+```
+
+Houses counted from the Fortune degree do not change with the zodiac, because the
+zero cancels: `(longitude - zero) - (Fortune - zero) = longitude - Fortune`. Only
+whole-sign houses move, since they follow the sign boundaries.
 
 ### The pattern
 
@@ -42,6 +75,9 @@ In the Fortune chart the Moon stands exactly where the Sun stood at birth. Run i
 reverse, `Ascendant + Sun - Moon` gives the Part of Spirit, the mirror image of
 the Fortune across the Ascendant.
 
+The same reversal shows in the degrees. Slide the signs and the Sun reads the
+Moon's natal degree; carry the planets and the Moon reads the Sun's.
+
 ### Chart file
 
 See `examples/sample_chart.json` (the sky over Greenwich at 0h UT on 1 January
@@ -49,5 +85,10 @@ See `examples/sample_chart.json` (the sky over Greenwich at 0h UT on 1 January
 degrees, minutes, seconds. Cusps 2, 3, 11 and 12 are enough; the rest are filled
 in from the opposite cusp. All arithmetic is done in whole arcseconds, so nothing
 is lost to rounding.
+
+For sidereal positions, give the ayanamsa of the birth moment as
+`"ayanamsa": {"Lahiri": "23 51 12"}`, one entry for each you want. Without it,
+and with pyswisseph installed, the script works out Fagan-Bradley and Lahiri from
+`meta.utc`.
 
 Personal charts go in `private/`, which git ignores.

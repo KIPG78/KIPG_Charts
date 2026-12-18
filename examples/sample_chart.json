@@ -6,6 +6,7 @@
   "latitude": 51.4779,
   "obliquity": 23.43768
  },
+ "ayanamsa": {"Fagan-Bradley": "24 44 11", "Lahiri": "23 51 12"},
  "angles": {
   "asc": "Lib 7 01 46",
   "mc": "Can 9 09 24"

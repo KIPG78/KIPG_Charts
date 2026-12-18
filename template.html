@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fortune as Ascendant</title>
-<meta name="claude:search" content="A natal chart wheel re-cast so the Part of Fortune becomes the Ascendant. Switch between the natal view and the Fortune view, choose how the houses are counted, and read each planet's old and new house in a table. A circular zodiac wheel with planets, fixed stars, house cusps and aspect lines, followed by the formula and the pattern behind it. Also called a Fortune chart, Lot of Fortune houses or Pars Fortunae horoscope.">
+<meta name="claude:search" content="A natal chart wheel re-cast so the Part of Fortune becomes the Ascendant, in three ways: turn the houses, slide the signs or carry the planets. Switch between the charts, choose the house method and the zodiac (tropical, sidereal or draconic), and read each planet's natal degree, translated degrees and old and new house in a table. A circular zodiac wheel with planets, degrees, fixed stars, house cusps and aspect lines, followed by the formula and the pattern behind it. Also called a Fortune chart, Lot of Fortune houses or Pars Fortunae horoscope.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
@@ -58,6 +58,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -68,10 +69,11 @@ body {
   line-height: 1.55;
 }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 36px 20px 72px; display: flex; flex-direction: column; gap: 56px; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-wrap: balance; margin: 0; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; letter-spacing: 0.01em; }
 h2 { font-size: 1.6rem; line-height: 1.2; display: flex; align-items: baseline; gap: 14px; }
 h3 { font-size: 1.15rem; }
+h4 { font-size: 1.05rem; }
 p { margin: 0; }
 .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -121,29 +123,31 @@ figcaption { color: var(--muted); font-size: 0.92rem; }
 .arcfig .eq { font-family: var(--font-display); font-size: 30px; fill: var(--muted); }
 
 /* 2. the wheel */
-.turn-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; grid-template-areas: "wheel controls" "wheel facts"; grid-template-rows: auto 1fr; gap: 20px 24px; }
-.wheel-fig { grid-area: wheel; display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 18px; }
-.controls { grid-area: controls; display: flex; flex-direction: column; gap: 16px; }
+.turn-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "wheel controls" "wheel facts"; grid-template-rows: auto 1fr; gap: 20px 24px; }
+.wheel-fig { grid-area: wheel; display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 18px; align-self: start; }
+.controls { grid-area: controls; display: flex; flex-direction: column; gap: 18px; }
 .facts { grid-area: facts; display: flex; flex-direction: column; gap: 18px; align-self: start; }
 .wheel-scroll { overflow-x: auto; }
 #wheel { display: block; width: 100%; min-width: 600px; height: auto; color: var(--ink); }
 .ctl { display: flex; flex-direction: column; gap: 7px; }
 .ctl-label { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
 .seg { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.seg.two { display: grid; grid-template-columns: 1fr 1fr; }
 .seg button {
   flex: 1 1 auto; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.94rem; font-weight: 500;
-  padding: 8px 12px; border-radius: 9px; cursor: pointer;
+  padding: 8px 10px; border-radius: 9px; cursor: pointer;
 }
+.seg.sub button { font-size: 0.86rem; padding: 6px 10px; }
 .seg button:hover { color: var(--ink); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .seg button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .seg button:disabled { opacity: 0.4; cursor: default; }
-.ctl-help { font-size: 0.9rem; color: var(--muted); min-height: 4.2em; }
+.ctl-help { font-size: 0.9rem; color: var(--muted); }
 dl.kv { margin: 0; display: flex; flex-direction: column; gap: 12px; }
 dl.kv div { display: flex; flex-direction: column; gap: 2px; }
 dl.kv dt { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
 dl.kv dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.to { color: var(--muted); }
+.to { color: var(--muted); font-weight: 400; }
 .gold { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; color: var(--muted); }
 .legend li { display: flex; align-items: center; gap: 10px; }
@@ -162,7 +166,7 @@ dl.kv dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 
 .cusp { stroke: var(--muted); stroke-width: 1; }
 .axis { stroke: var(--ink); stroke-width: 2.4; }
 .rise { stroke: var(--accent); stroke-width: 3; }
-.hnum { font-size: 17px; fill: var(--muted) !important; text-anchor: middle; }
+.hnum { font-size: 16px; fill: var(--muted) !important; text-anchor: middle; }
 .asp { fill: none; stroke-linecap: round; opacity: 0.8; }
 .asp.hard { stroke: var(--hard); } .asp.soft { stroke: var(--soft); }
 .ptick { stroke: var(--ink); stroke-width: 1.6; }
@@ -171,7 +175,8 @@ dl.kv dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 
 .sign { color: var(--ink); stroke-width: 1.5; }
 .body { color: var(--ink); }
 .body.fortune { color: var(--accent); stroke-width: 2.1; }
-.retro { font-size: 13px; font-weight: 600; }
+.deg { font-size: 13.5px; font-variant-numeric: tabular-nums; text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.deg.fortune { fill: var(--accent) !important; font-weight: 600; }
 .npoint { color: var(--muted); }
 .npoint text { text-anchor: middle; }
 .npoint .n1 { font-size: 11px; }
@@ -184,21 +189,23 @@ dl.kv dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 
 .is-fortune .angle.ac { color: var(--accent); }
 
 /* 3. tables */
-.tables { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-.tcard { padding: 8px 0 6px; overflow-x: auto; }
+.tables { display: flex; flex-direction: column; gap: 24px; }
+.tcard { padding: 8px 0 6px; overflow-x: auto; max-width: 900px; }
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 caption { text-align: left; padding: 12px 18px 10px; font-family: var(--font-display); font-size: 1.15rem; }
 th, td { padding: 8px 10px; text-align: left; border-top: 1px solid var(--line); }
-th { font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500; border-top: 0; white-space: nowrap; }
+th { font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500; border-top: 0; white-space: nowrap; vertical-align: bottom; }
+th .sub { display: block; font-size: 0.72rem; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
 th:first-child, td:first-child { padding-left: 18px; }
 th:last-child, td:last-child { padding-right: 18px; }
-th.h, td.h { text-align: center; width: 4.4em; }
+th.h, td.h { text-align: center; width: 7.5em; }
 td.h { font-variant-numeric: tabular-nums; }
 td.name { font-weight: 500; }
 .nm { display: flex; align-items: center; gap: 9px; }
 td.pos { white-space: nowrap; }
 td.pos .g { margin-right: 5px; }
-.pill { display: inline-block; min-width: 2.1em; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; }
+.hh { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.pill { display: inline-block; min-width: 2.1em; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; text-align: center; }
 tr.is-fortune td { background: var(--accent-soft); }
 tr.is-fortune .name { color: var(--accent); }
 tr.is-fortune .pill { background: var(--accent); }
@@ -206,22 +213,32 @@ tr.is-point td { color: var(--muted); }
 tr.is-point .pill { background: none; color: var(--muted); border: 1px solid var(--line); }
 .rtag { font-family: var(--font-body); font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-left: 4px; }
 tr.newhouse td { border-top: 2px solid var(--line); }
+.t-slide .c-slide, .t-carry .c-carry { color: var(--accent); font-weight: 600; }
+tr.is-current td { background: var(--accent-soft); }
+tr.is-current td.name { color: var(--accent); font-weight: 600; }
 
 /* 4. pattern */
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .pcard { display: flex; flex-direction: column; gap: 10px; }
-.pcard p { color: var(--muted); max-width: 60ch; }
+.pcard.span2 { grid-column: 1 / -1; }
+.pcard p { color: var(--muted); max-width: 70ch; }
 .pcard p strong { color: var(--ink); font-weight: 600; }
-.law { font-family: var(--font-display); font-size: 1.25rem; color: var(--ink); line-height: 1.35; }
+.law { font-family: var(--font-display); font-size: 1.25rem; color: var(--ink) !important; line-height: 1.35; }
 .law .gold { font-weight: 400; }
 .inline { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--ink); }
+.rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ringcol { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.ringcol.is-current { border-color: var(--accent); background: var(--accent-soft); }
+.ringcol ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; color: var(--muted); font-size: 0.94rem; }
+.ringcol li:first-child { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tscroll { overflow-x: auto; }
+.ztable th:first-child, .ztable td:first-child { padding-left: 8px; }
 footer { color: var(--muted); font-size: 0.88rem; max-width: 80ch; display: flex; flex-direction: column; gap: 6px; }
 .empty { padding: 40px 20px; max-width: 60ch; margin: 0 auto; }
 
 @media (max-width: 960px) {
   .turn-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "controls" "wheel" "facts"; }
-  .ctl-help { min-height: 0; }
-  .tables, .cards { grid-template-columns: minmax(0, 1fr); }
+  .cards, .rings { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .find-grid { grid-template-columns: minmax(0, 1fr); }
@@ -232,15 +249,15 @@ footer { color: var(--muted); font-size: 0.88rem; max-width: 80ch; display: flex
   .sum-row.total { font-size: 0.95rem; }
   .sum-row .who .g { display: none; }
   .sum-head { font-size: 0.68rem; letter-spacing: 0.02em; }
+  .tcard { padding: 6px 0; }
   table { font-size: 0.86rem; }
-  th, td { padding: 7px 5px; }
+  .tcard table { min-width: 500px; }
+  th, td { padding: 7px 6px; }
   th:first-child, td:first-child { padding-left: 12px; }
   th:last-child, td:last-child { padding-right: 12px; }
   th.h, td.h { width: auto; }
-  .wide { display: none; }
   .nm { gap: 6px; }
   caption { padding: 10px 12px 8px; }
-  .tcard { padding: 6px 0; }
 }
 </style>
 </head>
@@ -249,7 +266,7 @@ footer { color: var(--muted); font-size: 0.88rem; max-width: 80ch; display: flex
   <header>
     <p class="eyebrow" id="eyebrow"></p>
     <h1>Fortune as Ascendant</h1>
-    <p class="lede">The Part of Fortune takes the place of the rising degree. Every planet keeps its sign and degree, and the twelve houses are counted again from the Fortune.</p>
+    <p class="lede">The Part of Fortune takes the place of the rising degree. There are three ways to make that move, and this page shows what each one does to every planet’s degree and house.</p>
   </header>
 
   <section id="find">
@@ -265,25 +282,34 @@ footer { color: var(--muted); font-size: 0.88rem; max-width: 80ch; display: flex
   </section>
 
   <section id="turn">
-    <h2><span class="step">2</span>Turn the wheel</h2>
-    <p class="intro" id="turn-intro"></p>
+    <h2><span class="step">2</span>Bring it to the Ascendant</h2>
+    <p class="intro">A chart is three rings: the houses, the signs and the planets. Move one of them and watch only that ring travel.</p>
     <div class="turn-grid">
       <div class="controls">
         <div class="ctl">
           <span class="ctl-label" id="view-label">Chart</span>
-          <div class="seg" role="group" aria-labelledby="view-label">
-            <button type="button" id="view-natal" aria-pressed="false">Natal</button>
-            <button type="button" id="view-fortune" aria-pressed="true">Fortune</button>
+          <div class="seg two" role="group" aria-labelledby="view-label" id="views">
+            <button type="button" id="view-natal" data-view="natal">Natal</button>
+            <button type="button" id="view-turn" data-view="turn">Turn houses</button>
+            <button type="button" id="view-slide" data-view="slide">Slide signs</button>
+            <button type="button" id="view-carry" data-view="carry">Carry planets</button>
           </div>
+          <p class="ctl-help" id="view-help"></p>
         </div>
         <div class="ctl">
-          <span class="ctl-label" id="sys-label">Fortune houses</span>
+          <span class="ctl-label" id="sys-label">Houses when turned</span>
           <div class="seg" role="group" aria-labelledby="sys-label">
-            <button type="button" id="sys-equal" aria-pressed="true">Equal</button>
-            <button type="button" id="sys-whole" aria-pressed="false">Whole sign</button>
-            <button type="button" id="sys-krusinski" aria-pressed="false">Krusinski</button>
+            <button type="button" id="sys-equal">Equal</button>
+            <button type="button" id="sys-whole">Whole sign</button>
+            <button type="button" id="sys-krusinski">Krusinski</button>
           </div>
           <p class="ctl-help" id="sys-help"></p>
+        </div>
+        <div class="ctl" id="zod-ctl">
+          <span class="ctl-label" id="zod-label">Zodiac</span>
+          <div class="seg" role="group" aria-labelledby="zod-label" id="zod-groups"></div>
+          <div class="seg sub" role="group" aria-label="Zodiac variant" id="zod-variants"></div>
+          <p class="ctl-help" id="zod-help"></p>
         </div>
       </div>
       <figure class="card wheel-fig">
@@ -300,8 +326,8 @@ footer { color: var(--muted); font-size: 0.88rem; max-width: 80ch; display: flex
   </section>
 
   <section id="read">
-    <h2><span class="step">3</span>Read the new houses</h2>
-    <p class="intro">Listed in order around the wheel, starting at the new Ascendant. The last column follows the house method chosen above.</p>
+    <h2><span class="step">3</span>Read the new degrees and houses</h2>
+    <p class="intro">One row for each body, in order around the wheel from the Fortune. Turning the houses leaves every degree where it was and changes the house. Sliding the signs or carrying the planets changes the degree, by the amount shown at the top of the column.</p>
     <div class="tables">
       <div class="card tcard"><table id="placements"></table></div>
       <div class="card tcard" id="stars-card"><table id="stars"></table></div>
@@ -320,7 +346,7 @@ footer { color: var(--muted); font-size: 0.88rem; max-width: 80ch; display: flex
 const DATA = /*__CHART_DATA__*/null;
 
 /* ---------- angles: everything is whole arcseconds ---------- */
-const C = 1296000;
+const C = 1296000, SIGN = 108000;
 const mod = (a, m = C) => ((a % m) + m) % m;
 const SIGN_IDS = ['ari', 'tau', 'gem', 'can', 'leo', 'vir', 'lib', 'sco', 'sag', 'cap', 'aqu', 'pis'];
 const SIGN_NAMES = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
@@ -334,10 +360,16 @@ function parts(a) {
 const plain = a => { const p = parts(a); return `${p.D}°${p2(p.m)}′${p2(p.s)}″`; };
 const small = a => { const p = parts(a); return p.D ? plain(a) : `${p.m}′${p2(p.s)}″`; };
 const degIn = a => { const p = parts(a); return `${p.d}°${p2(p.m)}′${p2(p.s)}″`; };
-const zodText = a => `${SIGN_NAMES[parts(a).sign]} ${degIn(a)}`;
-const zod = a => `<span class="vh">${SIGN_NAMES[parts(a).sign]} </span>${glyphSvg(SIGN_IDS[parts(a).sign])}<span class="num">${degIn(a)}</span>`;
 const ordinal = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// A zodiac only decides where 0° Aries sits. ZERO is that point for the zodiac in use,
+// as a tropical longitude, so a position in the zodiac is simply  longitude − ZERO.
+let ZERO = 0;
+const zodTextAt = (a, zero) => `${SIGN_NAMES[parts(a - zero).sign]} ${degIn(a - zero)}`;
+const zodAt = (a, zero) => `<span class="vh">${SIGN_NAMES[parts(a - zero).sign]} </span>${glyphSvg(SIGN_IDS[parts(a - zero).sign])}<span class="num">${degIn(a - zero)}</span>`;
+const zodText = a => zodTextAt(a, ZERO);
+const zod = a => zodAt(a, ZERO);
 
 /* ---------- glyphs, drawn on a 24 x 24 grid ---------- */
 const P = d => `<path d="${d}"/>`;
@@ -411,44 +443,70 @@ function start(saved) {
     $('app').innerHTML = '<p class="empty">No chart data yet. Build this page with <code>python3 fortune_chart.py chart.json --html page.html</code>.</p>';
     return;
   }
-  const F = DATA.formula, NAT = DATA.natal, FOR = DATA.fortune, SYS = FOR.systems;
+  const F = DATA.formula, NAT = DATA.natal, FOR = DATA.fortune, SYS = FOR.systems, ARC = DATA.arc, BACK = mod(C - DATA.arc);
   const byId = Object.fromEntries(DATA.bodies.map(b => [b.id, b]));
   const nameOf = id => (byId[id] ? byId[id].name : id);
   const plusName = nameOf(F.plus), minusName = nameOf(F.minus);
   const isDay = DATA.sect === 'day';
-  const state = { view: saved.view === 'natal' ? 'natal' : 'fortune', sys: SYS[saved.sys] ? saved.sys : 'equal' };
+
+  // zodiacs: tropical, plus whatever sidereal and draconic zeros the chart carries
+  const ZLIST = DATA.zodiacs && DATA.zodiacs.length ? DATA.zodiacs : [{ id: 'tropical', group: 'Tropical', name: '', zero: 0 }];
+  const ZOD = Object.fromEntries(ZLIST.map(z => [z.id, z]));
+  const GROUPS = [...new Set(ZLIST.map(z => z.group))];
+  const picked = Object.fromEntries(GROUPS.map(g => [g, ZLIST.find(z => z.group === g).id]));
+  const lower = z => z.group === 'Draconic' ? z.name.toLowerCase() : z.name;
+  const zName = z => z.name ? `${z.group.toLowerCase()} (${lower(z)})` : z.group.toLowerCase();
+  const zLabel = z => z.name ? `${z.group}, ${lower(z)}` : z.group;
+  const zOff = z => z.group === 'Draconic' ? `the North Node’s longitude, ${plain(z.zero)},` : `the ${z.name} ayanamsa, ${plain(z.zero)},`;
+
+  // The four charts. SHIFT is how far each one moves every degree.
+  const VIEWS = ['natal', 'turn', 'slide', 'carry'];
+  const SHIFT = { natal: 0, turn: 0, slide: ARC, carry: -ARC };
+  const state = {
+    view: VIEWS.includes(saved.view) ? saved.view : 'turn',
+    sys: SYS[saved.sys] ? saved.sys : 'equal',
+    zod: ZOD[saved.zod] ? saved.zod : ZLIST[0].id
+  };
+  picked[ZOD[state.zod].group] = state.zod;
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
-    window.claude.hot.snapshot(() => ({ view: state.view, sys: state.sys }));
+    window.claude.hot.snapshot(() => ({ view: state.view, sys: state.sys, zod: state.zod }));
   }
 
   /* ----- header and step 1 ----- */
   $('eyebrow').textContent = [DATA.meta.label, isDay ? 'Day chart' : 'Night chart'].filter(Boolean).join(' · ');
   const sunHouse = byId.sun.natal_house;
-  $('find-intro').innerHTML =
-    `<strong>${isDay ? 'Day' : 'Night'} chart:</strong> the Sun is ${isDay ? 'above' : 'below'} the horizon, in the natal ${ordinal(sunHouse)} house. ` +
-    `So the ${isDay ? 'day' : 'night'} formula applies: <strong>Ascendant + ${plusName} − ${minusName}</strong>.`;
-
-  const row = (op, id, label, lon, cls = '') =>
-    `<div class="sum-row ${cls}"><span class="op">${op}</span><span class="who">${glyphSvg(id)}${label}</span>` +
-    `<span class="zod">${zod(lon)}</span><span class="abs num">${plain(lon)}</span></div>`;
-  let sum = `<div class="sum-head"><span></span><span></span><span>In the zodiac</span><span>From 0° Aries</span></div>` +
-    row('', 'asc', 'Ascendant', F.asc) + row('+', F.plus, plusName, F.plus_lon) + row('−', F.minus, minusName, F.minus_lon) +
-    row('=', 'fortune', 'Fortune', F.fortune, 'total');
-  if (F.raw_sum >= C) {
-    sum += `<p class="sum-note">The sum comes to <span class="num">${Math.floor(F.raw_sum / 3600)}°${p2(parts(F.raw_sum).m)}′${p2(parts(F.raw_sum).s)}″</span>, past the full circle, so 360° comes off.</p>`;
-  } else if (F.raw_sum < 0) {
-    sum += `<p class="sum-note">The sum falls below zero, so 360° is added.</p>`;
-  }
-  if (F.matches_stated === true) {
-    sum += `<p class="sum-check">Same value as the Part of Fortune printed on the source chart: ${zodText(F.stated_fortune)}.</p>`;
-  } else if (F.matches_stated === false) {
-    sum += `<p class="sum-check">The source chart prints ${zodText(F.stated_fortune)}. The formula gives ${zodText(F.fortune)}.</p>`;
-  }
-  $('sum').innerHTML = sum;
   drawArcFigure();
 
+  function drawFind() {
+    const z = ZOD[state.zod], rel = a => mod(a - ZERO);
+    $('find-intro').innerHTML =
+      `<strong>${isDay ? 'Day' : 'Night'} chart:</strong> the Sun is ${isDay ? 'above' : 'below'} the horizon, in the natal ${ordinal(sunHouse)} house. ` +
+      `So the ${isDay ? 'day' : 'night'} formula applies: <strong>Ascendant + ${plusName} − ${minusName}</strong>.` +
+      (z.zero ? ` The sum is written here in the ${zName(z)} zodiac.` : '');
+    const row = (op, id, label, lon, cls = '') =>
+      `<div class="sum-row ${cls}"><span class="op">${op}</span><span class="who">${glyphSvg(id)}${label}</span>` +
+      `<span class="zod">${zod(lon)}</span><span class="abs num">${plain(rel(lon))}</span></div>`;
+    let sum = `<div class="sum-head"><span></span><span></span><span>In the zodiac</span><span>From 0° Aries</span></div>` +
+      row('', 'asc', 'Ascendant', F.asc) + row('+', F.plus, plusName, F.plus_lon) + row('−', F.minus, minusName, F.minus_lon) +
+      row('=', 'fortune', 'Fortune', F.fortune, 'total');
+    const raw = rel(F.asc) + rel(F.plus_lon) - rel(F.minus_lon);
+    if (raw >= C) {
+      sum += `<p class="sum-note">The sum comes to <span class="num">${Math.floor(raw / 3600)}°${p2(parts(raw).m)}′${p2(parts(raw).s)}″</span>, past the full circle, so 360° comes off.</p>`;
+    } else if (raw < 0) {
+      sum += `<p class="sum-note">The sum falls below zero, so 360° is added.</p>`;
+    }
+    if (z.zero) {
+      sum += `<p class="sum-check">The same point as the tropical Fortune, ${zodTextAt(F.fortune, 0)}, with ${zOff(z)} taken off.</p>`;
+    } else if (F.matches_stated === true) {
+      sum += `<p class="sum-check">Same value as the Part of Fortune printed on the source chart: ${zodText(F.stated_fortune)}.</p>`;
+    } else if (F.matches_stated === false) {
+      sum += `<p class="sum-check">The source chart prints ${zodText(F.stated_fortune)}. The formula gives ${zodText(F.fortune)}.</p>`;
+    }
+    $('sum').innerHTML = sum;
+  }
+
   function drawArcFigure() {
-    const A = F.asc / 3600, sweep = DATA.arc / 3600, R = 58;
+    const A = F.asc / 3600, sweep = ARC / 3600, R = 58;
     const dial = (cx, cy, fromLon, cls, labels) => {
       const a0 = 180 + (fromLon / 3600 - A), a1 = a0 + sweep;
       const pt = (r, a) => [cx + r * Math.cos(rad(a)), cy - r * Math.sin(rad(a))];
@@ -465,54 +523,65 @@ function start(saved) {
         const anchor = c > 0.35 ? 'start' : c < -0.35 ? 'end' : 'middle';
         s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" dy="0.35em" text-anchor="${anchor}">${text}</text>`;
       });
-      s += `<text class="arc-val" x="${cx}" y="${cy + R + 44}" text-anchor="middle">${plain(DATA.arc)}</text>`;
+      s += `<text class="arc-val" x="${cx}" y="${cy + R + 44}" text-anchor="middle">${plain(ARC)}</text>`;
       return s;
     };
     $('arcfig').innerHTML = dial(100, 104, F.minus_lon, 'ink', [minusName, plusName]) +
       `<text class="eq" x="216" y="114" text-anchor="middle">=</text>` +
       dial(338, 104, F.asc, 'acc', ['AC', 'Fortune']);
-    const cap = `The arc from ${minusName} to ${plusName} is ${plain(DATA.arc)}. Laid off from the Ascendant, the same arc ends at the Fortune.`;
+    const cap = `The arc from ${minusName} to ${plusName} is ${plain(ARC)}. Laid off from the Ascendant, the same arc ends at the Fortune.`;
     $('arcfig').setAttribute('aria-label', cap);
     $('arc-cap').textContent = cap;
   }
 
   /* ----- step 2: the wheel ----- */
-  const CX = 570, CY = 530, RZO = 400, RZI = 340, RG = 290, RASP = 212, RHUB = 30;
+  const CX = 570, CY = 530, RZO = 400, RZI = 340, RG = 298, RDEG = 253, RNUM = 213, RASP = 196, RHUB = 28;
   const natalOffs = NAT.cusps.map(c => mod(c - NAT.asc) / 3600);
   const sysOffs = Object.fromEntries(Object.entries(SYS).map(([k, cs]) => [k, cs.map(c => signed(mod(c - FOR.asc) / 3600))]));
+  // Whole-sign houses follow the sign boundaries of whichever zodiac is in use.
+  const wholeOffs = zero => {
+    const first = Math.floor(mod(FOR.asc - zero) / SIGN) * SIGN + zero;
+    return Array.from({ length: 12 }, (_, i) => signed(mod(first + i * SIGN - FOR.asc) / 3600));
+  };
   const ringItems = spread(
-    DATA.bodies.map(b => ({ kind: 'body', id: b.id, lon: b.lon / 3600, retro: b.retro }))
+    DATA.bodies.map(b => ({ kind: 'body', id: b.id, lon: b.lon / 3600, as: b.lon, retro: b.retro }))
       .concat(DATA.points.map(p => ({ kind: 'point', id: p.id, lon: p.lon / 3600 }))), 7);
   const starItems = spread(DATA.stars.map(s => ({ name: s.name, lon: s.lon / 3600 })), 2.7);
   const maxOrb = Math.max(1, ...DATA.aspects.map(a => a.orb));
 
+  // What each chart puts on the wheel. `asc` is the true longitude drawn at the left;
+  // `zeff` is where the ring of signs starts once the chart's own shift is included.
   function target() {
-    if (state.view === 'natal') {
-      return { asc: NAT.asc / 3600, offs: natalOffs, mc: 1, pts: 0, ascLon: NAT.asc, mcLon: NAT.mc };
-    }
-    const k = state.sys === 'krusinski';
-    return { asc: FOR.asc / 3600, offs: sysOffs[state.sys], mc: k ? 1 : 0, pts: 1, ascLon: FOR.asc, mcLon: k ? FOR.krusinski_mc : null };
+    const v = state.view, onFortune = v === 'turn' || v === 'carry';
+    const offs = v !== 'turn' ? natalOffs : state.sys === 'whole' ? wholeOffs(ZERO) : sysOffs[state.sys];
+    const hasMc = v !== 'turn' || state.sys === 'krusinski';
+    const ascLon = onFortune ? FOR.asc : NAT.asc, zeff = mod(ZERO - SHIFT[v]);
+    return {
+      asc: ascLon / 3600, offs, mc: hasMc ? 1 : 0, pts: v === 'turn' ? 1 : 0, z: zeff / 3600,
+      zeff, ascLon, mcLon: hasMc ? ascLon + Math.round(offs[9] * 3600) : null
+    };
   }
 
   function drawWheel(st) {
     const A = st.asc;
     const pt = (r, lon) => { const a = rad(180 + lon - A); return [CX + r * Math.cos(a), CY - r * Math.sin(a)]; };
     const xy = (r, lon) => { const [x, y] = pt(r, lon); return `${x.toFixed(1)} ${y.toFixed(1)}`; };
-    const line = (cls, r0, r1, lon, extra = '') => {
+    const line = (cls, r0, r1, lon) => {
       const [x1, y1] = pt(r0, lon), [x2, y2] = pt(r1, lon);
-      return `<line class="${cls}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"${extra}/>`;
+      return `<line class="${cls}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
     };
+    const dm = a => { const p = parts(a); return `${p.d}°${p2(p.m)}′`; };
     let s = `<circle class="disc" cx="${CX}" cy="${CY}" r="${RZO}"/>`;
 
-    // zodiac band, tinted by element
+    // ring of signs, tinted by element; it starts wherever the zodiac and the chart put 0° Aries
     for (let i = 0; i < 12; i++) {
-      const l0 = 30 * i, l1 = l0 + 30;
+      const l0 = 30 * i + st.z, l1 = l0 + 30;
       s += `<path class="band el-${ELEMENTS[i % 4]}" d="M${xy(RZO, l0)}A${RZO} ${RZO} 0 0 0 ${xy(RZO, l1)}L${xy(RZI, l1)}A${RZI} ${RZI} 0 0 1 ${xy(RZI, l0)}Z"/>`;
       const [gx, gy] = pt((RZO + RZI) / 2, l0 + 15);
       s += glyphAt(SIGN_IDS[i], gx, gy, 31, 'sign');
     }
     let ticks = '';
-    for (let d = 0; d < 360; d++) ticks += `M${xy(RZI, d)}L${xy(RZI - (d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4), d)}`;
+    for (let d = 0; d < 360; d++) ticks += `M${xy(RZI, d + st.z)}L${xy(RZI - (d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4), d + st.z)}`;
     s += `<path class="ticks" d="${ticks}"/>` +
       `<circle class="ring" cx="${CX}" cy="${CY}" r="${RASP}"/><circle class="ring" cx="${CX}" cy="${CY}" r="${RHUB}"/>`;
 
@@ -531,7 +600,7 @@ function start(saved) {
       else if (i === 3 || i === 9) s += line(st.mc > 0.5 ? 'axis' : 'cusp', RASP - (RASP - RHUB) * st.mc, RZI, lon);
       else s += line('cusp', RASP, RZI, lon);
       const span = (((st.offs[(i + 1) % 12] - o) % 360) + 360) % 360;
-      const [nx, ny] = pt(RASP + 17, lon + span / 2);
+      const [nx, ny] = pt(RNUM, lon + span / 2);
       s += `<text class="hnum" x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" dy="0.35em">${i + 1}</text>`;
     });
     s += line('rise', RZI, RZO, A);
@@ -540,33 +609,33 @@ function start(saved) {
     const mark = (cls, x, anchor, name, deg) =>
       `<g class="angle ${cls}"><text class="angle-name" x="${x}" y="${CY - 2}" text-anchor="${anchor}">${name}</text>` +
       (deg ? `<text class="angle-deg" x="${x}" y="${CY + 18}" text-anchor="${anchor}">${deg}</text>` : '') + `</g>`;
-    const dm = a => { const p = parts(a); return `${p.d}°${p2(p.m)}′`; };
-    s += mark('ac', CX - 508, 'end', 'AC', dm(st.ascLon)) + mark('dc', CX + 508, 'start', 'DC', '');
+    s += mark('ac', CX - 508, 'end', 'AC', dm(st.ascLon - st.zeff)) + mark('dc', CX + 508, 'start', 'DC', '');
     if (st.mc > 0.02) {
       const top = A + st.offs[9], [mx, my] = pt(520, top), [ix, iy] = pt(520, top + 180);
       s += `<g opacity="${st.mc.toFixed(2)}"><text class="angle-name" x="${mx.toFixed(1)}" y="${(my + 8).toFixed(1)}" text-anchor="middle">MC` +
-        (st.mcLon != null ? `<tspan class="angle-deg" dx="8">${dm(st.mcLon)}</tspan>` : '') + `</text>` +
+        (st.mcLon != null ? `<tspan class="angle-deg" dx="8">${dm(st.mcLon - st.zeff)}</tspan>` : '') + `</text>` +
         `<text class="angle-name" x="${ix.toFixed(1)}" y="${(iy + 10).toFixed(1)}" text-anchor="middle">IC</text></g>`;
     }
 
-    // planets and points
+    // planets and points, each with the degree it reads in this chart
     for (const it of ringItems) {
       const [x, y] = pt(RG, it.disp);
       if (it.kind === 'point') {
         if (st.pts < 0.02) continue;
         const [dx, dy] = pt(RZI, it.lon);
         s += `<g class="npoint" opacity="${st.pts.toFixed(2)}">` +
-          `<path class="lead" stroke-dasharray="3 3" d="M${xy(RZI - 8, it.lon)}L${xy(RG + 21, it.disp)}"/>` +
+          `<path class="lead" stroke-dasharray="3 3" d="M${xy(RZI - 8, it.lon)}L${xy(RG + 20, it.disp)}"/>` +
           `<rect class="diamond" x="${(dx - 5).toFixed(1)}" y="${(dy - 5).toFixed(1)}" width="10" height="10" transform="rotate(45 ${dx.toFixed(1)} ${dy.toFixed(1)})"/>` +
-          `<circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="19"/>` +
+          `<circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18"/>` +
           `<text class="n1" x="${x.toFixed(1)}" y="${(y - 6).toFixed(1)}">natal</text>` +
           `<text class="n2" x="${x.toFixed(1)}" y="${(y + 10).toFixed(1)}">${it.id === 'natal_asc' ? 'AC' : 'MC'}</text></g>`;
         continue;
       }
-      s += `<path class="lead" d="M${xy(RZI - 14, it.lon)}L${xy(RG + 21, it.disp)}"/>` + line('ptick', RASP, RASP + 8, it.lon) +
-        `<circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="19"/>` +
-        glyphAt(it.id, x, y, 34, 'body' + (it.id === 'fortune' ? ' fortune' : ''));
-      if (it.retro) s += `<text class="retro" x="${(x + 13).toFixed(1)}" y="${(y + 19).toFixed(1)}">R</text>`;
+      const a = 180 + it.disp - A, flip = Math.cos(rad(a)) < 0, [tx, ty] = pt(RDEG, it.disp), gold = it.id === 'fortune' ? ' fortune' : '';
+      s += `<path class="lead" d="M${xy(RZI - 14, it.lon)}L${xy(RG + 20, it.disp)}"/>` + line('ptick', RASP, RASP + 8, it.lon) +
+        `<circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18"/>` +
+        glyphAt(it.id, x, y, 32, 'body' + gold) +
+        `<text class="deg${gold}" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${(flip ? 180 - a : -a).toFixed(1)})" dy="0.35em">${dm(it.as - st.zeff)}${it.retro ? ' R' : ''}</text>`;
     }
 
     // fixed stars, named along the radius outside the zodiac
@@ -583,17 +652,18 @@ function start(saved) {
   let cur = null, raf = 0;
   function go(animate) {
     const to = target();
-    $('wheel').classList.toggle('is-fortune', state.view === 'fortune');
+    $('wheel').classList.toggle('is-fortune', state.view !== 'natal');
     cancelAnimationFrame(raf);
     const still = !animate || !cur || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) { cur = to; drawWheel(cur); return; }
     const from = cur, t0 = performance.now(), ms = 1100;
-    const dAsc = signed(to.asc - from.asc), dOffs = to.offs.map((o, i) => signed(o - from.offs[i]));
+    const dAsc = signed(to.asc - from.asc), dZ = signed(to.z - from.z), dOffs = to.offs.map((o, i) => signed(o - from.offs[i]));
     const frame = now => {
       const t = Math.min(1, (now - t0) / ms), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       cur = {
-        asc: from.asc + dAsc * e, offs: from.offs.map((o, i) => o + dOffs[i] * e),
-        mc: from.mc + (to.mc - from.mc) * e, pts: from.pts + (to.pts - from.pts) * e, ascLon: to.ascLon, mcLon: to.mcLon
+        asc: from.asc + dAsc * e, z: from.z + dZ * e, offs: from.offs.map((o, i) => o + dOffs[i] * e),
+        mc: from.mc + (to.mc - from.mc) * e, pts: from.pts + (to.pts - from.pts) * e,
+        zeff: to.zeff, ascLon: to.ascLon, mcLon: to.mcLon
       };
       drawWheel(cur);
       if (t < 1) raf = requestAnimationFrame(frame); else cur = to;
@@ -602,47 +672,93 @@ function start(saved) {
   }
 
   const natSystem = DATA.meta.natal_house_system || 'the source chart’s houses';
-  const SYS_TEXT = {
+  const fortuneSign = () => SIGN_NAMES[parts(FOR.asc - ZERO).sign];
+  const sysText = () => ({
     equal: ['Equal', 'Each house is exactly 30°, counted from the Fortune degree. Nothing new is assumed.'],
-    whole: ['Whole sign', `Each sign is one house. ${SIGN_NAMES[parts(FOR.asc).sign]}, the sign of the Fortune, is the 1st.`],
-    krusinski: ['Krusinski', `The source chart’s own house method, worked for the moment the Fortune degree rises at the birthplace.`]
+    whole: ['Whole sign', `Each sign is one house. ${fortuneSign()}, the sign of the Fortune, is the 1st.`],
+    krusinski: ['Krusinski', 'The source chart’s own house method, worked for the moment the Fortune degree rises at the birthplace.']
+  });
+  const VIEW_HELP = {
+    natal: () => `The chart as born. ${zodText(NAT.asc)} rises.`,
+    turn: () => 'The whole sky turns until the Fortune sits on the Ascendant. Every planet keeps its degree and lands in a new house.',
+    slide: () => `Planets and houses stay where they are. The ring of signs slides until the Ascendant reads the Fortune’s degree, so every degree moves on by ${plain(ARC)}.`,
+    carry: () => `Signs and houses stay where they are. The planets are carried round until the Fortune sits on the Ascendant, so every degree moves on by ${plain(BACK)}.`
   };
 
   function sync(animate) {
-    const fortuneView = state.view === 'fortune';
-    $('view-natal').setAttribute('aria-pressed', String(!fortuneView));
-    $('view-fortune').setAttribute('aria-pressed', String(fortuneView));
+    const z = ZOD[state.zod], v = state.view;
+    ZERO = z.zero;
+    for (const k of VIEWS) $('view-' + k).setAttribute('aria-pressed', String(v === k));
+    $('view-help').textContent = VIEW_HELP[v]();
     for (const k of ['equal', 'whole', 'krusinski']) {
       const b = $('sys-' + k);
       b.hidden = !SYS[k];
-      b.disabled = !fortuneView;
+      b.disabled = v !== 'turn';
       b.setAttribute('aria-pressed', String(state.sys === k));
     }
-    $('sys-help').textContent = fortuneView ? SYS_TEXT[state.sys][1] : `The natal view keeps the houses of the source chart (${natSystem}).`;
-    let cap;
-    if (!fortuneView) {
-      cap = `Natal chart. ${zodText(NAT.asc)} rises; Midheaven ${zodText(NAT.mc)}. Houses as on the source chart.`;
-    } else {
-      cap = `Fortune chart. ${zodText(FOR.asc)} rises. ` + (state.sys === 'equal' ? 'Each house is 30° from the Fortune degree.' :
-        state.sys === 'whole' ? `Each sign is one house, with ${SIGN_NAMES[parts(FOR.asc).sign]} as the 1st.` :
-        `Houses by ${natSystem}; Midheaven ${zodText(FOR.krusinski_mc)}.`) + ' Hollow diamonds mark where the natal Ascendant and Midheaven now fall.';
+    $('sys-help').textContent = v === 'turn' ? sysText()[state.sys][1] : `Only turning the houses re-counts them. This chart keeps the houses of the source chart (${natSystem}).`;
+
+    for (const g of GROUPS) $('zg-' + g.toLowerCase()).setAttribute('aria-pressed', String(g === z.group));
+    let shown = 0;
+    for (const o of ZLIST) {
+      const b = $('zv-' + o.id);
+      if (!b) continue;
+      b.hidden = o.group !== z.group;
+      b.setAttribute('aria-pressed', String(o.id === z.id));
+      if (!b.hidden) shown++;
     }
+    $('zod-variants').hidden = shown < 2;
+    $('zod-help').textContent =
+      z.group === 'Sidereal' ? `0° Aries is tied to the stars. Every position is the ${z.name} ayanamsa, ${plain(z.zero)}, earlier than tropical.` :
+      z.group === 'Draconic' ? `0° Aries is the Moon’s North Node (${lower(z)}), at tropical ${zodTextAt(z.zero, 0)}. That longitude comes off every position.` :
+      '0° Aries is the March equinox. This is the zodiac of the source chart.';
+
+    const inZ = z.zero ? `, ${zName(z)} zodiac` : '';
+    const cap = {
+      natal: () => `Natal chart${inZ}. ${zodText(NAT.asc)} rises; Midheaven ${zodText(NAT.mc)}.`,
+      turn: () => `Houses turned${inZ}. The Fortune sits on the Ascendant and ${zodText(FOR.asc)} rises. ` +
+        (state.sys === 'equal' ? 'Each house is 30° from the Fortune degree.' :
+          state.sys === 'whole' ? `Each sign is one house, with ${fortuneSign()} as the 1st.` :
+          `Houses by ${natSystem}; Midheaven ${zodText(FOR.krusinski_mc)}.`) + ' Hollow diamonds mark where the natal Ascendant and Midheaven now fall.',
+      slide: () => `Signs slid${inZ}. The Ascendant reads ${zodText(FOR.asc)}, the Fortune’s degree, and every planet reads ${plain(ARC)} further on. The houses are those of the natal chart.`,
+      carry: () => `Planets carried${inZ}. The Fortune sits on the Ascendant, which still reads ${zodText(NAT.asc)}, and every planet reads ${plain(BACK)} further on. The house cusps are those of the natal chart.`
+    }[v]();
     $('wheel-cap').textContent = cap;
     $('wheel').setAttribute('aria-label', cap);
+
+    const fact = {
+      natal: [`<span class="inline">${zod(NAT.asc)}</span>`, 'As born', 'As born'],
+      turn: [`<span class="gold">${zod(FOR.asc)}</span>`, 'Unchanged', 'Counted again from the Fortune'],
+      slide: [`<span class="gold">${zod(FOR.asc)}</span>`, `Every degree + <span class="num">${plain(ARC)}</span>`, 'Unchanged'],
+      carry: [`<span class="inline">${zod(NAT.asc)}</span><span class="to">unchanged</span>`, `Every degree + <span class="num">${plain(BACK)}</span>`, 'Same cusps, new occupants']
+    }[v];
+    $('facts').innerHTML =
+      `<div><dt>Ascendant reads</dt><dd>${fact[0]}</dd></div><div><dt>Degrees</dt><dd>${fact[1]}</dd></div>` +
+      `<div><dt>Houses</dt><dd>${fact[2]}</dd></div><div><dt>Aspects</dt><dd>The same in every chart</dd></div>`;
+
     go(animate);
+    drawFind();
     drawTables();
+    drawCards();
   }
 
-  $('view-natal').addEventListener('click', () => { state.view = 'natal'; sync(true); });
-  $('view-fortune').addEventListener('click', () => { state.view = 'fortune'; sync(true); });
+  $('views').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { state.view = b.dataset.view; sync(true); }
+  });
   for (const k of ['equal', 'whole', 'krusinski']) $('sys-' + k).addEventListener('click', () => { state.sys = k; sync(true); });
+  $('zod-ctl').hidden = ZLIST.length < 2;
+  $('zod-groups').innerHTML = GROUPS.map(g => `<button type="button" id="zg-${g.toLowerCase()}" data-group="${g}">${g}</button>`).join('');
+  $('zod-variants').innerHTML = ZLIST.filter(o => o.name).map(o => `<button type="button" id="zv-${o.id}" data-zod="${o.id}">${esc(o.name)}</button>`).join('');
+  $('zod-groups').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { state.zod = picked[b.dataset.group]; sync(true); }
+  });
+  $('zod-variants').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { state.zod = b.dataset.zod; picked[ZOD[state.zod].group] = state.zod; sync(true); }
+  });
 
-  $('turn-intro').innerHTML = `The Ascendant moves from <span class="inline">${zod(NAT.asc)}</span> to <span class="inline">${zod(FOR.asc)}</span>. ` +
-    `Switch between the two charts to watch the same sky turn.`;
-  $('facts').innerHTML =
-    `<div><dt>Ascendant</dt><dd><span class="inline">${zod(NAT.asc)}</span><span class="to">→</span><span class="gold">${zod(FOR.asc)}</span></dd></div>` +
-    `<div><dt>Turn</dt><dd><span class="num">${plain(DATA.arc)}</span><span class="to">forward, or ${plain(C - DATA.arc)} back</span></dd></div>` +
-    `<div><dt>Stays the same</dt><dd>Every sign, degree and aspect</dd></div>`;
   const swatch = (cls, w) => `<svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line class="asp ${cls}" x1="2" y1="5" x2="32" y2="5" stroke-width="${w}"/></svg>`;
   $('legend').innerHTML =
     `<li>${swatch('hard', 2.4)}Square or opposition</li>` +
@@ -653,55 +769,94 @@ function start(saved) {
 
   /* ----- step 3: tables ----- */
   function drawTables() {
-    const sys = state.sys, order = b => mod(b.lon - FOR.asc);
-    const head = first => `<thead><tr><th scope="col">${first}</th><th scope="col">Position</th><th scope="col" class="h">Natal<span class="wide"> house</span></th><th scope="col" class="h">Fortune<span class="wide"> house</span></th></tr></thead>`;
+    const sys = state.sys, z = ZOD[state.zod], order = b => mod(b.lon - FOR.asc);
+    const turned = b => sys === 'whole' ? b.fortune_house.whole[state.zod] : b.fortune_house[sys];
+    const tag = `<span class="rtag">${z.zero ? zLabel(z) + ' · ' : ''}${sysText()[sys][0]} houses</span>`;
+    const head = first => `<thead><tr><th scope="col">${first}</th><th scope="col">Natal degree</th>` +
+      `<th scope="col" class="c-slide">Signs slide<span class="sub">+ ${plain(ARC)}</span></th>` +
+      `<th scope="col" class="c-carry">Planets carried<span class="sub">+ ${plain(BACK)}</span></th>` +
+      `<th scope="col" class="h">House<span class="sub">natal → turned</span></th></tr></thead>`;
+    const cells = (b, frame) =>
+      `<td class="pos">${zod(b.lon)}${b.retro ? '<span class="rtag" title="retrograde">R</span>' : ''}</td>` +
+      `<td class="pos c-slide">${zod(b.lon + ARC)}</td>` +
+      `<td class="pos c-carry">${frame ? '<span class="to">stays with the houses</span>' : zod(b.lon - ARC)}</td>` +
+      `<td class="h"><span class="hh">${b.natal_house}<span class="to">→</span><span class="pill">${turned(b)}</span></span></td>`;
     const rows = DATA.bodies.map(b => ({ ...b, kind: 'body' })).concat(DATA.points.map(p => ({ ...p, kind: 'point' }))).sort((a, b) => order(a) - order(b));
     let last = 0;
-    $('placements').innerHTML = `<caption>Planets and points <span class="rtag">${SYS_TEXT[sys][0]} houses</span></caption>` + head('Body') + '<tbody>' + rows.map(b => {
-      const h = b.fortune_house[sys], cls = [b.id === 'fortune' ? 'is-fortune' : '', b.kind === 'point' ? 'is-point' : '', h !== last && last ? 'newhouse' : ''].join(' ');
+    $('placements').className = 't-' + state.view;
+    $('placements').innerHTML = `<caption>Planets and points ${tag}</caption>` + head('Body') + '<tbody>' + rows.map(b => {
+      const h = turned(b), cls = [b.id === 'fortune' ? 'is-fortune' : '', b.kind === 'point' ? 'is-point' : '', h !== last && last ? 'newhouse' : ''].join(' ');
       last = h;
       const icon = b.kind === 'point' ? `<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" transform="rotate(45 12 12)"/></svg>` : glyphSvg(b.id);
-      return `<tr class="${cls}"><td class="name"><span class="nm">${icon}${esc(b.name)}</span></td><td class="pos">${zod(b.lon)}${b.retro ? '<span class="rtag" title="retrograde">R</span>' : ''}</td>` +
-        `<td class="h">${b.natal_house}</td><td class="h"><span class="pill">${h}</span></td></tr>`;
+      return `<tr class="${cls}"><td class="name"><span class="nm">${icon}${esc(b.name)}</span></td>${cells(b, b.kind === 'point')}</tr>`;
     }).join('') + '</tbody>';
     if (!DATA.stars.length) { $('stars-card').hidden = true; return; }
     last = 0;
-    $('stars').innerHTML = `<caption>Fixed stars <span class="rtag">${SYS_TEXT[sys][0]} houses</span></caption>` + head('Star') + '<tbody>' +
+    $('stars').className = 't-' + state.view;
+    $('stars').innerHTML = `<caption>Fixed stars ${tag}</caption>` + head('Star') + '<tbody>' +
       DATA.stars.slice().sort((a, b) => order(a) - order(b)).map(st => {
-        const h = st.fortune_house[sys], cls = h !== last && last ? 'newhouse' : '';
+        const h = turned(st), cls = h !== last && last ? 'newhouse' : '';
         last = h;
-        return `<tr class="${cls}"><td class="name">${esc(st.name)}</td><td class="pos">${zod(st.lon)}</td><td class="h">${st.natal_house}</td><td class="h"><span class="pill">${h}</span></td></tr>`;
+        return `<tr class="${cls}"><td class="name">${esc(st.name)}</td>${cells(st, false)}</tr>`;
       }).join('') + '</tbody>';
   }
 
   /* ----- step 4: the pattern ----- */
-  const L = DATA.law, above = C - L.plus_from_fortune;
-  const where = above <= C / 2 ? `${plain(above)} above the eastern horizon` : `${plain(L.plus_from_fortune)} below the eastern horizon`;
-  const ex = byId.sun, exDist = mod(ex.lon - FOR.asc), exFull = Math.floor(exDist / 108000);
-  let cards =
-    `<div class="card pcard"><h3>The law</h3><p class="law">${plusName} − <span class="gold">Fortune</span> = ${minusName} − Ascendant</p>` +
-    `<p>Both sides come to <strong class="num">${plain(L.plus_from_fortune)}</strong>. In the Fortune chart the ${plusName} stands ${where}, exactly where the ${minusName} stood at birth. ` +
-    `The Fortune chart is the birth sky seen again with the ${plusName} in the ${minusName}’s seat.</p></div>` +
-    `<div class="card pcard"><h3>The shortcut</h3><p class="law">house = (longitude − <span class="gold">Fortune</span>) ÷ 30°, rounded down, + 1</p>` +
-    `<p>Nothing has to be recalculated. One subtraction places any body. ${esc(ex.name)}: <span class="inline">${zod(ex.lon)}</span> − <span class="inline">${zod(FOR.asc)}</span> = ` +
-    `<strong class="num">${plain(exDist)}</strong>. ${exFull ? `That holds ${exFull} × 30° with some left over` : 'That is less than 30°'}, so the ${esc(ex.name)} is in the ${ordinal(ex.fortune_house.equal)} house.</p></div>` +
-    `<div class="card pcard"><h3>The reverse</h3><p class="law">Ascendant + ${minusName} − ${plusName} = Spirit</p>` +
-    `<p>Swap the two lights and the same formula gives the Part of Spirit at <span class="inline">${zod(DATA.spirit)}</span>. ` +
-    `It is the mirror image of the Fortune across the Ascendant: ${plain(Math.min(DATA.arc, C - DATA.arc))} on the other side.</p></div>`;
-  const k = Math.round(DATA.arc / 108000), drift = DATA.arc - k * 108000;
-  if (Math.abs(drift) <= 3600 && L.house_shift === mod(12 - k, 12) && L.house_shift !== 0) {
-    const elong = isDay ? DATA.arc : C - DATA.arc, q = Math.round(elong / 324000) % 4;
-    const phase = Math.abs(elong - Math.round(elong / 324000) * 324000) <= 3600 ? [' (a New Moon)', ' (a first-quarter Moon)', ' (a Full Moon)', ' (a last-quarter Moon)'][q] : '';
-    const odd = L.house_shift_exceptions.map(nameOf);
-    const oddText = odd.length ? ` Only ${odd.length > 1 ? odd.slice(0, -1).join(', ') + ' and ' + odd[odd.length - 1] : odd[0]} ${odd.length > 1 ? 'differ' : 'differs'}, because the natal houses are unequal in size.` : '';
-    cards += `<div class="card pcard"><h3>In this chart</h3><p class="law">${plain(DATA.arc)} is ${k} signs${drift ? ` and ${small(Math.abs(drift))}` : ''}</p>` +
-      `<p>The arc from ${minusName} to ${plusName} is almost a whole number of signs${phase}. So the turn is clean: house numbers move on by <strong>${L.house_shift}</strong>. ` +
-      `The natal ${ordinal(mod(1 - L.house_shift - 1, 12) + 1)} house becomes the 1st, and the natal Ascendant lands ${drift ? small(Math.abs(drift)) + (drift > 0 ? ' short of' : ' past') : 'exactly on'} the ${ordinal(13 - k)} cusp.${oddText}</p></div>`;
+  function drawCards() {
+    const L = DATA.law, above = C - L.plus_from_fortune, z = ZOD[state.zod];
+    const where = above <= C / 2 ? `${plain(above)} above the eastern horizon` : `${plain(L.plus_from_fortune)} below the eastern horizon`;
+    const ex = byId.sun, exDist = mod(ex.lon - FOR.asc), exFull = Math.floor(exDist / SIGN);
+    const at = a => `<span class="inline">${zod(a)}</span>`;
+    const ring = (id, title, lines) => `<div class="ringcol${state.view === id ? ' is-current' : ''}"><h4>${title}</h4><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul></div>`;
+    let cards =
+      `<div class="card pcard span2"><h3>Three rings</h3>` +
+      `<p>A chart is three rings laid on one another: the houses, the signs and the planets. Moving any one ring against the other two brings the Fortune and the Ascendant together, and each move gives a different chart.</p>` +
+      `<div class="rings">` +
+      ring('turn', 'Turn the houses', ['Degree stays', 'House = (longitude − Fortune) ÷ 30°, rounded down, + 1',
+        `The Fortune sits on the Ascendant, which reads ${at(FOR.asc)}`]) +
+      ring('slide', 'Slide the signs', [`Degree + ${plain(ARC)}`, 'House stays',
+        `The Ascendant reads ${at(FOR.asc)}, and the ${minusName} reads the ${plusName}’s natal degree, ${at(F.plus_lon)}`]) +
+      ring('carry', 'Carry the planets', [`Degree + ${plain(BACK)}`, 'House follows the planet',
+        `The Fortune reads ${at(NAT.asc)}, and the ${plusName} reads the ${minusName}’s natal degree, ${at(F.minus_lon)}`]) +
+      `</div></div>` +
+      `<div class="card pcard"><h3>The law</h3><p class="law">${plusName} − <span class="gold">Fortune</span> = ${minusName} − Ascendant</p>` +
+      `<p>Both sides come to <strong class="num">${plain(L.plus_from_fortune)}</strong>. With the houses turned, the ${plusName} stands ${where}, exactly where the ${minusName} stood at birth. ` +
+      `The Fortune chart is the birth sky seen again with the ${plusName} in the ${minusName}’s seat.</p></div>` +
+      `<div class="card pcard"><h3>The shortcut</h3><p class="law">house = (longitude − <span class="gold">Fortune</span>) ÷ 30°, rounded down, + 1</p>` +
+      `<p>Nothing has to be recalculated. One subtraction places any body. ${esc(ex.name)}: ${at(ex.lon)} − ${at(FOR.asc)} = ` +
+      `<strong class="num">${plain(exDist)}</strong>. ${exFull ? `That holds ${exFull} × 30° with some left over` : 'That is less than 30°'}, so the ${esc(ex.name)} is in the ${ordinal(ex.fortune_house.equal)} house.</p></div>` +
+      `<div class="card pcard"><h3>The reverse</h3><p class="law">Ascendant + ${minusName} − ${plusName} = Spirit</p>` +
+      `<p>Swap the two lights and the same formula gives the Part of Spirit at ${at(DATA.spirit)}. ` +
+      `It is the mirror image of the Fortune across the Ascendant: ${plain(Math.min(ARC, BACK))} on the other side.</p></div>`;
+    const k = Math.round(ARC / SIGN), drift = ARC - k * SIGN;
+    if (Math.abs(drift) <= 3600 && L.house_shift === mod(12 - k, 12) && L.house_shift !== 0) {
+      const elong = isDay ? ARC : BACK, q = Math.round(elong / 324000) % 4;
+      const phase = Math.abs(elong - Math.round(elong / 324000) * 324000) <= 3600 ? [' (a New Moon)', ' (a first-quarter Moon)', ' (a Full Moon)', ' (a last-quarter Moon)'][q] : '';
+      const odd = L.house_shift_exceptions.map(nameOf);
+      const oddText = odd.length ? ` Only ${odd.length > 1 ? odd.slice(0, -1).join(', ') + ' and ' + odd[odd.length - 1] : odd[0]} ${odd.length > 1 ? 'differ' : 'differs'}, because the natal houses are unequal in size.` : '';
+      cards += `<div class="card pcard"><h3>In this chart</h3><p class="law">${plain(ARC)} is ${k} signs${drift ? ` and ${small(Math.abs(drift))}` : ''}</p>` +
+        `<p>The arc from ${minusName} to ${plusName} is almost a whole number of signs${phase}. So the turn is clean: house numbers move on by <strong>${L.house_shift}</strong>. ` +
+        `The natal ${ordinal(mod(1 - L.house_shift - 1, 12) + 1)} house becomes the 1st, and the natal Ascendant lands ${drift ? small(Math.abs(drift)) + (drift > 0 ? ' short of' : ' past') : 'exactly on'} the ${ordinal(13 - k)} cusp.${oddText}</p></div>`;
+    }
+    if (ZLIST.length > 1) {
+      const laws = [GROUPS.includes('Sidereal') ? 'sidereal = tropical − ayanamsa' : '', GROUPS.includes('Draconic') ? 'draconic = tropical − North Node' : ''].filter(Boolean).join('<br>');
+      cards += `<div class="card pcard span2"><h3>The zodiacs</h3><p class="law">${laws}</p>` +
+        `<p>A zodiac only decides where 0° Aries sits, so changing it is the same kind of move as sliding the signs, by a different amount. ` +
+        `The houses do not notice it: (longitude − zero) − (Fortune − zero) is still longitude − Fortune. Every house counted from the Fortune degree stays as it was. ` +
+        `Only whole-sign houses move, because they follow the sign boundaries.</p>` +
+        `<div class="tscroll"><table class="ztable"><thead><tr><th scope="col">Zodiac</th><th scope="col">0° Aries sits at<span class="sub">tropical</span></th>` +
+        `<th scope="col">Natal Ascendant</th><th scope="col">Fortune</th></tr></thead><tbody>` +
+        ZLIST.map(o => `<tr class="${o.id === z.id ? 'is-current' : ''}"><td class="name">${esc(zLabel(o))}</td><td class="pos">${zodAt(o.zero, 0)}</td>` +
+          `<td class="pos">${zodAt(NAT.asc, o.zero)}</td><td class="pos">${zodAt(FOR.asc, o.zero)}</td></tr>`).join('') +
+        `</tbody></table></div></div>`;
+    }
+    $('cards').innerHTML = cards;
   }
-  $('cards').innerHTML = cards;
 
+  const sid = ZLIST.filter(o => o.group === 'Sidereal').map(o => `${esc(o.name)} ${plain(o.zero)}`).join(', ');
   $('foot').innerHTML =
     `<p>Positions are those printed on the source chart${DATA.meta.source ? ` (${esc(DATA.meta.source)})` : ''}. Natal houses: ${esc(natSystem)}.</p>` +
+    (sid ? `<p>Sidereal positions take off the ayanamsa of the birth moment: ${sid}. Draconic positions take off the North Node’s longitude.</p>` : '') +
     `<p>Aspect lines join the ten planets: opposition, square and trine within 10°, sextile within 6°. A thicker line is a closer aspect.</p>`;
 
   sync(false);

@@ -21,6 +21,23 @@ The law behind it, for a day chart:
 
 so in the Fortune chart the Moon stands exactly where the Sun stood at birth.
 
+A chart is three rings laid on one another: houses, signs and planets. Moving
+any one of them against the other two brings Fortune and Ascendant together:
+
+    turn the houses    degree stays          house = (longitude - Fortune) // 30 + 1
+    slide the signs    degree + arc          house stays
+    carry the planets  degree - arc          house follows the planet
+
+where  arc = Fortune - Ascendant  (the same arc as from Sun to Moon by day).
+
+A zodiac is one more subtraction, the same for every body:
+
+    sidereal = tropical - ayanamsa
+    draconic = tropical - North Node
+
+The houses do not notice it: (longitude - zero) - (Fortune - zero) is still
+longitude - Fortune. Only whole-sign houses move, with the sign boundaries.
+
 All angles are kept as whole arcseconds (integers), so nothing is lost to
 rounding: 360 degrees = 1,296,000 arcseconds.
 """
@@ -57,6 +74,12 @@ def parse_pos(text):
     nums = [int(n) for n in re.findall(r"\d+", text)]
     deg, minute, sec = (nums + [0, 0, 0])[:3]
     return SIGNS.index(sign) * SIGN + deg * 3600 + minute * 60 + sec
+
+
+def parse_angle(text):
+    """'24 39 58' -> arcseconds."""
+    deg, minute, sec = ([int(n) for n in re.findall(r"\d+", str(text))] + [0, 0, 0])[:3]
+    return deg * 3600 + minute * 60 + sec
 
 
 def fmt(arcsec, zodiac=True):
@@ -98,8 +121,9 @@ def equal_cusps(asc):
     return [(asc + i * SIGN) % CIRCLE for i in range(12)]
 
 
-def whole_sign_cusps(asc):
-    first = asc // SIGN * SIGN
+def whole_sign_cusps(asc, zero=0):
+    """Sign boundaries as houses. `zero` is where the zodiac in use puts 0 Aries."""
+    first = (asc - zero) % CIRCLE // SIGN * SIGN + zero
     return [(first + i * SIGN) % CIRCLE for i in range(12)]
 
 
@@ -140,6 +164,51 @@ def find_aspects(lons):
     return found
 
 
+# ---------------------------------------------------------------- zodiacs
+
+SIDEREAL = {"Fagan-Bradley": "SIDM_FAGAN_BRADLEY", "Lahiri": "SIDM_LAHIRI"}
+DRACONIC = {"node_true": "True node", "node_mean": "Mean node", "node": "North Node"}
+
+
+def ayanamsas(chart):
+    """Sidereal offsets in arcseconds: read from the chart, or worked out for meta.utc.
+
+    Working them out needs the optional `pyswisseph` package.
+    """
+    if chart.get("ayanamsa"):
+        return {name: parse_angle(value) for name, value in chart["ayanamsa"].items()}
+    utc = chart.get("meta", {}).get("utc")
+    if not utc:
+        return {}
+    try:
+        import swisseph as swe
+    except ImportError:
+        return {}
+    y, mo, d, h, mi, sec = ([int(n) for n in re.findall(r"\d+", utc)] + [0, 0, 0])[:6]
+    jd = swe.julday(y, mo, d, h + mi / 60 + sec / 3600)
+    out = {}
+    for name, mode in SIDEREAL.items():
+        swe.set_sid_mode(getattr(swe, mode))
+        out[name] = round(swe.get_ayanamsa_ex_ut(jd, swe.FLG_MOSEPH)[1] * 3600)
+    return out
+
+
+def zodiac_list(chart, lons):
+    """Every zodiac is the same sky with a different zero.
+
+    `zero` is the tropical longitude that the zodiac calls 0 Aries, so a
+    position in that zodiac is simply  longitude - zero.
+    """
+    out = [{"id": "tropical", "group": "Tropical", "name": "", "zero": 0}]
+    for name, value in ayanamsas(chart).items():
+        slug = re.sub(r"\W+", "_", name.lower())
+        out.append({"id": "sidereal_" + slug, "group": "Sidereal", "name": name, "zero": value})
+    for key, name in DRACONIC.items():
+        if key in lons:
+            out.append({"id": "draconic_" + key, "group": "Draconic", "name": name, "zero": lons[key]})
+    return out
+
+
 # ---------------------------------------------------------------- re-cast
 
 def recast(chart):
@@ -176,11 +245,25 @@ def recast(chart):
             systems["krusinski"] = krus
             krus_mc = krus[9]
 
+    zodiacs = zodiac_list(chart, lons)
+    for z in zodiacs:
+        z["asc"] = (asc - z["zero"]) % CIRCLE
+        z["fortune"] = (fortune - z["zero"]) % CIRCLE
+    whole = {z["id"]: whole_sign_cusps(fortune, z["zero"]) for z in zodiacs}
+
+    arc = (fortune - asc) % CIRCLE
+
     def place(lon):
+        houses = {name: house_of(lon, cusps) for name, cusps in systems.items() if name != "whole"}
+        houses["whole"] = {zid: house_of(lon, cusps) for zid, cusps in whole.items()}
+        carried = (lon - arc) % CIRCLE
         return {
             "lon": lon,
             "natal_house": house_of(lon, natal_cusps),
-            "fortune_house": {name: house_of(lon, cusps) for name, cusps in systems.items()},
+            "fortune_house": houses,  # turn the houses: the degree stays
+            "slid": (lon + arc) % CIRCLE,  # slide the signs: the house stays
+            "carried": carried,  # carry the planets: degree and house both change
+            "carried_house": house_of(carried, natal_cusps),
         }
 
     out_bodies = [
@@ -198,7 +281,6 @@ def recast(chart):
     # The pattern: how far did each body's house number move?
     shifts = {b["id"]: (b["fortune_house"]["equal"] - b["natal_house"]) % 12 for b in out_bodies}
     common = max(set(shifts.values()), key=list(shifts.values()).count)
-    arc = (fortune - asc) % CIRCLE
 
     return {
         "meta": {k: v for k, v in meta.items() if k in ("label", "source", "natal_house_system")},
@@ -216,6 +298,7 @@ def recast(chart):
         },
         "arc": arc,
         "spirit": part_of_spirit(asc, sun, moon, day),
+        "zodiacs": zodiacs,
         "natal": {"asc": asc, "mc": mc, "cusps": natal_cusps},
         "fortune": {"asc": fortune, "systems": systems, "krusinski_mc": krus_mc},
         "bodies": out_bodies,
@@ -233,35 +316,71 @@ def recast(chart):
 
 # ---------------------------------------------------------------- output
 
-def report(r):
+def zodiac_label(z):
+    return f"{z['group']} {z['name']}".strip()
+
+
+def report(r, zodiac="tropical"):
+    zs = {z["id"]: z for z in r["zodiacs"]}
+    if zodiac not in zs:
+        raise SystemExit(f"unknown zodiac {zodiac!r}; this chart has: {', '.join(zs)}")
+    zero = zs[zodiac]["zero"]
     f = r["formula"]
     names = {b["id"]: b["name"] for b in r["bodies"]}
-    lines = [
-        f"{r['sect'].title()} chart: Fortune = Ascendant + {names[f['plus']]} - {names[f['minus']]}",
-        f"    {fmt(f['asc'], False):>14}  Ascendant  {fmt(f['asc'])}",
-        f"  + {fmt(f['plus_lon'], False):>14}  {names[f['plus']]:<9}  {fmt(f['plus_lon'])}",
-        f"  - {fmt(f['minus_lon'], False):>14}  {names[f['minus']]:<9}  {fmt(f['minus_lon'])}",
-        f"  = {fmt(f['fortune'], False):>14}  Fortune    {fmt(f['fortune'])}",
-    ]
-    if f["matches_stated"] is not None:
+
+    def both(lon):
+        return f"{fmt(lon - zero, False):>14}", fmt(lon - zero)
+
+    lines = [f"{r['sect'].title()} chart: Fortune = Ascendant + {names[f['plus']]} - {names[f['minus']]}"]
+    if zero:
+        lines.append(f"Zodiac: {zodiac_label(zs[zodiac])} (every position less {fmt(zero, False)})")
+    for sign, label, lon in (
+        (" ", "Ascendant", f["asc"]),
+        ("+", names[f["plus"]], f["plus_lon"]),
+        ("-", names[f["minus"]], f["minus_lon"]),
+        ("=", "Fortune", f["fortune"]),
+    ):
+        plain, zod = both(lon)
+        lines.append(f"  {sign} {plain}  {label:<9}  {zod}")
+    if f["matches_stated"] is not None and not zero:
         verdict = "matches" if f["matches_stated"] else "DOES NOT MATCH"
         lines.append(f"  {verdict} the value printed on the source chart ({fmt(f['stated_fortune'])})")
-    lines += ["", f"Fortune chart: Ascendant {fmt(f['fortune'])}, a turn of {fmt(r['arc'], False)}", ""]
+    lines += ["", f"Fortune chart: Ascendant {fmt(f['fortune'] - zero)}, a turn of {fmt(r['arc'], False)}", ""]
+
+    def house(b, system):
+        h = b["fortune_house"][system]
+        return h[zodiac] if system == "whole" else h
+
     systems = list(r["fortune"]["systems"])
-    lines.append(f"  {'body':<20}{'position':<17}{'natal':>6}" + "".join(f"{s:>10}" for s in systems))
-    rows = r["bodies"] + r["points"]
-    for b in sorted(rows, key=lambda b: (b["lon"] - f["fortune"]) % CIRCLE):
+    lines.append("  Houses turned: the degree stays, the house changes")
+    lines.append(f"  {'body':<20}{'position':<17}{'natal':>6}" + "".join(f"{name:>10}" for name in systems))
+    rows = sorted(r["bodies"] + r["points"], key=lambda b: (b["lon"] - f["fortune"]) % CIRCLE)
+    for b in rows:
         mark = " R" if b.get("retro") else ""
         lines.append(
-            f"  {b['name']:<20}{fmt(b['lon']) + mark:<17}{b['natal_house']:>6}"
-            + "".join(f"{b['fortune_house'][s]:>10}" for s in systems)
+            f"  {b['name']:<20}{fmt(b['lon'] - zero) + mark:<17}{b['natal_house']:>6}"
+            + "".join(f"{house(b, name):>10}" for name in systems)
         )
+    back = (CIRCLE - r["arc"]) % CIRCLE
+    lines += [
+        "",
+        "  Degrees translated: where each body reads once the Fortune and the Ascendant meet",
+        f"  {'body':<20}{'natal':<17}{'signs slide':<17}{'planets carried':<17}",
+        f"  {'':<20}{'':<17}{'+ ' + fmt(r['arc'], False):<17}{'+ ' + fmt(back, False):<17}",
+    ]
+    for b in rows:
+        lines.append(f"  {b['name']:<20}{fmt(b['lon'] - zero):<17}{fmt(b['slid'] - zero):<17}{fmt(b['carried'] - zero):<17}")
     law = r["law"]
     lines += [
         "",
         f"Law: {names[f['plus']]} - Fortune = {names[f['minus']]} - Ascendant = {fmt(law['plus_from_fortune'], False)}",
-        f"Reverse (Part of Spirit): {fmt(r['spirit'])}",
+        f"Reverse (Part of Spirit): {fmt(r['spirit'] - zero)}",
     ]
+    if len(zs) > 1:
+        lines += ["", "Zodiacs: the same sky with a different zero",
+                  f"  {'id':<26}{'zodiac':<24}{'0 Aries at':<16}{'Ascendant':<16}Fortune"]
+        for z in r["zodiacs"]:
+            lines.append(f"  {z['id']:<26}{zodiac_label(z):<24}{fmt(z['zero']):<16}{fmt(z['asc']):<16}{fmt(z['fortune'])}")
     return "\n".join(lines)
 
 
@@ -276,10 +395,11 @@ def main():
     ap.add_argument("chart", help="chart JSON (see examples/sample_chart.json)")
     ap.add_argument("-o", "--out", help="write the re-cast chart as JSON")
     ap.add_argument("--html", help="write a page with the wheel and the tables")
+    ap.add_argument("-z", "--zodiac", default="tropical", help="zodiac for the printed table, by id (default: tropical)")
     args = ap.parse_args()
 
     result = recast(json.loads(Path(args.chart).read_text(encoding="utf-8")))
-    print(report(result))
+    print(report(result, args.zodiac))
     if args.out:
         Path(args.out).write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     if args.html:
