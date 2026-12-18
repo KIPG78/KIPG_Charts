@@ -128,6 +128,7 @@ python3 asteroid_position.py examples/asteroid_elements.json --utc "2000-01-01 0
 
 `examples/asteroid_elements.json` holds 1181 Lilith and six bodies that Swiss
 Ephemeris also knows (Ceres, Pallas, Juno, Vesta, Chiron, Pholus). Those six are
-the test: carried back 28 years, each lands within 0.25″ of Swiss Ephemeris.
+the test: carried back 22 to 28 years, each lands within 1″ of Swiss Ephemeris,
+and most within 0.25″.
 
 Personal charts go in `private/`, which git ignores.
