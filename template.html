@@ -797,7 +797,7 @@ function start(saved) {
       DATA.stars.slice().sort((a, b) => order(a) - order(b)).map(st => {
         const h = turned(st), cls = h !== last && last ? 'newhouse' : '';
         last = h;
-        return `<tr class="${cls}"><td class="name">${esc(st.name)}</td>${cells(st, false)}</tr>`;
+        return `<tr class="${cls}"><td class="name">${esc(st.name)}${st.computed ? '<span class="rtag">added</span>' : ''}</td>${cells(st, false)}</tr>`;
       }).join('') + '</tbody>';
   }
 
@@ -856,6 +856,7 @@ function start(saved) {
   const sid = ZLIST.filter(o => o.group === 'Sidereal').map(o => `${esc(o.name)} ${plain(o.zero)}`).join(', ');
   $('foot').innerHTML =
     `<p>Positions are those printed on the source chart${DATA.meta.source ? ` (${esc(DATA.meta.source)})` : ''}. Natal houses: ${esc(natSystem)}.</p>` +
+    (DATA.stars.some(st => st.computed) ? `<p>Stars marked “added” are not printed on the source chart. Their positions come from the Swiss Ephemeris star list, worked out for the moment of the chart.</p>` : '') +
     (sid ? `<p>Sidereal positions take off the ayanamsa of the birth moment: ${sid}. Draconic positions take off the North Node’s longitude.</p>` : '') +
     `<p>Aspect lines join the ten planets: opposition, square and trine within 10°, sextile within 6°. A thicker line is a closer aspect.</p>`;
 

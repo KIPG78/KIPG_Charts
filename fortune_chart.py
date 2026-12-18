@@ -38,6 +38,10 @@ A zodiac is one more subtraction, the same for every body:
 The houses do not notice it: (longitude - zero) - (Fortune - zero) is still
 longitude - Fortune. Only whole-sign houses move, with the sign boundaries.
 
+A fixed star listed by name alone is looked up for the birth moment (meta.utc)
+in the Swiss Ephemeris star list, with  --ephe DIR  naming the folder that
+holds sefstars.txt.
+
 All angles are kept as whole arcseconds (integers), so nothing is lost to
 rounding: 360 degrees = 1,296,000 arcseconds.
 """
@@ -80,6 +84,12 @@ def parse_angle(text):
     """'24 39 58' -> arcseconds."""
     deg, minute, sec = ([int(n) for n in re.findall(r"\d+", str(text))] + [0, 0, 0])[:3]
     return deg * 3600 + minute * 60 + sec
+
+
+def fmt_pos(arcsec):
+    """arcseconds -> 'Gem 10 27 22', the way a chart file writes a position."""
+    a = arcsec % CIRCLE
+    return f"{SIGNS[a // SIGN]} {a % SIGN // 3600} {a % 3600 // 60:02d} {a % 60:02d}"
 
 
 def fmt(arcsec, zodiac=True):
@@ -170,6 +180,41 @@ SIDEREAL = {"Fagan-Bradley": "SIDM_FAGAN_BRADLEY", "Lahiri": "SIDM_LAHIRI"}
 DRACONIC = {"node_true": "True node", "node_mean": "Mean node", "node": "North Node"}
 
 
+def julian_day(swe, utc):
+    """'2000-01-01 00:00' (Universal Time) -> Julian day."""
+    y, mo, d, h, mi, sec = ([int(n) for n in re.findall(r"\d+", utc)] + [0, 0, 0])[:6]
+    return swe.julday(y, mo, d, h + mi / 60 + sec / 3600)
+
+
+def find_stars(chart, ephe):
+    """Give a position to every star the chart lists by name alone.
+
+    The star is looked up in sefstars.txt, the Swiss Ephemeris star list, for
+    the moment in meta.utc. Returns the stars it filled in. Needs `pyswisseph`.
+    """
+    todo = [s for s in chart.get("stars", []) if "pos" not in s]
+    if not todo:
+        return []
+    utc = chart.get("meta", {}).get("utc")
+    if not utc or not ephe:
+        raise SystemExit("a star without a position needs meta.utc in the chart and --ephe DIR (the folder with sefstars.txt)")
+    try:
+        import swisseph as swe
+    except ImportError:
+        raise SystemExit("looking up a star needs pyswisseph: pip install pyswisseph")
+    swe.set_ephe_path(str(ephe))
+    jd = julian_day(swe, utc)
+    for s in todo:
+        try:
+            xx, found, _ = swe.fixstar2_ut(s["name"], jd, swe.FLG_MOSEPH)
+        except swe.Error as err:
+            raise SystemExit(f"star {s['name']!r} not found: {err}")
+        s["pos"] = fmt_pos(round(xx[0] * 3600))
+        s["computed"] = True
+        s["catalogue"] = found
+    return todo
+
+
 def ayanamsas(chart):
     """Sidereal offsets in arcseconds: read from the chart, or worked out for meta.utc.
 
@@ -184,8 +229,7 @@ def ayanamsas(chart):
         import swisseph as swe
     except ImportError:
         return {}
-    y, mo, d, h, mi, sec = ([int(n) for n in re.findall(r"\d+", utc)] + [0, 0, 0])[:6]
-    jd = swe.julday(y, mo, d, h + mi / 60 + sec / 3600)
+    jd = julian_day(swe, utc)
     out = {}
     for name, mode in SIDEREAL.items():
         swe.set_sid_mode(getattr(swe, mode))
@@ -276,7 +320,10 @@ def recast(chart):
         {"id": "natal_asc", "name": "Natal Ascendant", **place(asc)},
         {"id": "natal_mc", "name": "Natal Midheaven", **place(mc)},
     ]
-    stars = [{"name": s["name"], **place(parse_pos(s["pos"]))} for s in chart.get("stars", [])]
+    stars = [
+        {"name": s["name"], "computed": bool(s.get("computed")), **place(parse_pos(s["pos"]))}
+        for s in chart.get("stars", [])
+    ]
 
     # The pattern: how far did each body's house number move?
     shifts = {b["id"]: (b["fortune_house"]["equal"] - b["natal_house"]) % 12 for b in out_bodies}
@@ -396,10 +443,17 @@ def main():
     ap.add_argument("-o", "--out", help="write the re-cast chart as JSON")
     ap.add_argument("--html", help="write a page with the wheel and the tables")
     ap.add_argument("-z", "--zodiac", default="tropical", help="zodiac for the printed table, by id (default: tropical)")
+    ap.add_argument("--ephe", help="folder with sefstars.txt, to look up stars the chart lists by name alone")
     args = ap.parse_args()
 
-    result = recast(json.loads(Path(args.chart).read_text(encoding="utf-8")))
+    chart = json.loads(Path(args.chart).read_text(encoding="utf-8"))
+    found = find_stars(chart, args.ephe)
+    result = recast(chart)
     print(report(result, args.zodiac))
+    if found:
+        print(f"\nStars looked up for {chart['meta']['utc']} UT (ready to paste into the chart file):")
+        for s in found:
+            print(f'  {{"name": "{s["name"]}", "pos": "{s["pos"]}", "computed": true}}    {s["catalogue"]}')
     if args.out:
         Path(args.out).write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     if args.html:

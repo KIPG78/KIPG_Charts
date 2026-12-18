@@ -91,4 +91,16 @@ For sidereal positions, give the ayanamsa of the birth moment as
 and with pyswisseph installed, the script works out Fagan-Bradley and Lahiri from
 `meta.utc`.
 
+A fixed star can be listed by name alone, as `{"name": "Algol"}`. The script then
+looks it up for the moment in `meta.utc`, in the Swiss Ephemeris star list. This
+needs pyswisseph and `--ephe DIR`, the folder that holds `sefstars.txt` (it ships
+with the Swiss Ephemeris and with the pyswisseph source):
+
+```
+python3 fortune_chart.py chart.json --ephe path/to/ephe
+```
+
+The positions it finds are printed in chart-file form, ready to paste in, and the
+page marks those stars as added.
+
 Personal charts go in `private/`, which git ignores.
