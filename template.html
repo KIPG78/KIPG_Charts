@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fortune as Ascendant</title>
-<meta name="claude:search" content="A natal chart wheel re-cast so the Part of Fortune becomes the Ascendant, in three ways: turn the houses, slide the signs or carry the planets. Switch between the charts, choose the house method and the zodiac (tropical, sidereal or draconic), and read each planet's natal degree, translated degrees and old and new house in a table. A circular zodiac wheel with planets, degrees, fixed stars, house cusps and aspect lines, followed by the formula and the pattern behind it. Also called a Fortune chart, Lot of Fortune houses or Pars Fortunae horoscope.">
+<meta name="claude:search" content="A natal chart wheel re-cast so the Part of Fortune becomes the Ascendant, in four ways: turn the houses, carry the planets, slide the signs, or slide the signs together with the fixed stars. Switch between the charts, choose the house method and the zodiac (tropical, sidereal or draconic), and read each planet's natal degree, translated degrees and old and new house in a table. A circular zodiac wheel with planets, degrees, fixed stars, house cusps and aspect lines, followed by the formula and the pattern behind it. Also called a Fortune chart, Lot of Fortune houses or Pars Fortunae horoscope.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
@@ -133,6 +133,7 @@ figcaption { color: var(--muted); font-size: 0.92rem; }
 .ctl-label { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
 .seg { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .seg.two { display: grid; grid-template-columns: 1fr 1fr; }
+.seg.two button:first-child { grid-column: 1 / -1; }
 .seg button {
   flex: 1 1 auto; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.94rem; font-weight: 500;
   padding: 8px 10px; border-radius: 9px; cursor: pointer;
@@ -177,6 +178,8 @@ dl.kv dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 
 .body.fortune { color: var(--accent); stroke-width: 2.1; }
 .deg { font-size: 13.5px; font-variant-numeric: tabular-nums; text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
 .deg.fortune { fill: var(--accent) !important; font-weight: 600; }
+.mark { font-size: 13px; font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.markbox { font-size: 0.66rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.5; padding: 0 3px; border: 1px solid var(--muted); border-radius: 4px; flex: none; }
 .npoint { color: var(--muted); }
 .npoint text { text-anchor: middle; }
 .npoint .n1 { font-size: 11px; }
@@ -190,7 +193,7 @@ dl.kv dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 
 
 /* 3. tables */
 .tables { display: flex; flex-direction: column; gap: 24px; }
-.tcard { padding: 8px 0 6px; overflow-x: auto; max-width: 900px; }
+.tcard { padding: 8px 0 6px; overflow-x: auto; max-width: 900px; position: relative; }
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 caption { text-align: left; padding: 12px 18px 10px; font-family: var(--font-display); font-size: 1.15rem; }
 th, td { padding: 8px 10px; text-align: left; border-top: 1px solid var(--line); }
@@ -213,7 +216,11 @@ tr.is-point td { color: var(--muted); }
 tr.is-point .pill { background: none; color: var(--muted); border: 1px solid var(--line); }
 .rtag { font-family: var(--font-body); font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-left: 4px; }
 tr.newhouse td { border-top: 2px solid var(--line); }
-.t-slide .c-slide, .t-carry .c-carry { color: var(--accent); font-weight: 600; }
+.t-slide .c-slide, .t-slidestars .c-slide, .t-carry .c-carry { color: var(--accent); font-weight: 600; }
+.tcard.is-current, .pcard.is-current { border-color: var(--accent); }
+td.meet { min-width: 15em; }
+td.meet .m { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; }
+td.meet .m + .m { margin-top: 4px; }
 tr.is-current td { background: var(--accent-soft); }
 tr.is-current td.name { color: var(--accent); font-weight: 600; }
 
@@ -226,12 +233,12 @@ tr.is-current td.name { color: var(--accent); font-weight: 600; }
 .law { font-family: var(--font-display); font-size: 1.25rem; color: var(--ink) !important; line-height: 1.35; }
 .law .gold { font-weight: 400; }
 .inline { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--ink); }
-.rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.rings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .ringcol { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
 .ringcol.is-current { border-color: var(--accent); background: var(--accent-soft); }
 .ringcol ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; color: var(--muted); font-size: 0.94rem; }
 .ringcol li:first-child { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.tscroll { overflow-x: auto; }
+.tscroll { overflow-x: auto; position: relative; }
 .ztable th:first-child, .ztable td:first-child { padding-left: 8px; }
 footer { color: var(--muted); font-size: 0.88rem; max-width: 80ch; display: flex; flex-direction: column; gap: 6px; }
 .empty { padding: 40px 20px; max-width: 60ch; margin: 0 auto; }
@@ -266,7 +273,7 @@ footer { color: var(--muted); font-size: 0.88rem; max-width: 80ch; display: flex
   <header>
     <p class="eyebrow" id="eyebrow"></p>
     <h1>Fortune as Ascendant</h1>
-    <p class="lede">The Part of Fortune takes the place of the rising degree. There are three ways to make that move, and this page shows what each one does to every planet’s degree and house.</p>
+    <p class="lede">The Part of Fortune takes the place of the rising degree. There are several ways to make that move, and this page shows what each one does to the degree and house of every planet and fixed star.</p>
   </header>
 
   <section id="find">
@@ -283,7 +290,7 @@ footer { color: var(--muted); font-size: 0.88rem; max-width: 80ch; display: flex
 
   <section id="turn">
     <h2><span class="step">2</span>Bring it to the Ascendant</h2>
-    <p class="intro">A chart is three rings: the houses, the signs and the planets. Move one of them and watch only that ring travel.</p>
+    <p class="intro">A chart is rings laid on one another: the houses, the signs, the planets and the fixed stars. Pick a move and watch which rings travel.</p>
     <div class="turn-grid">
       <div class="controls">
         <div class="ctl">
@@ -291,8 +298,9 @@ footer { color: var(--muted); font-size: 0.88rem; max-width: 80ch; display: flex
           <div class="seg two" role="group" aria-labelledby="view-label" id="views">
             <button type="button" id="view-natal" data-view="natal">Natal</button>
             <button type="button" id="view-turn" data-view="turn">Turn houses</button>
-            <button type="button" id="view-slide" data-view="slide">Slide signs</button>
             <button type="button" id="view-carry" data-view="carry">Carry planets</button>
+            <button type="button" id="view-slide" data-view="slide">Slide signs</button>
+            <button type="button" id="view-slidestars" data-view="slidestars">Signs + stars</button>
           </div>
           <p class="ctl-help" id="view-help"></p>
         </div>
@@ -327,10 +335,11 @@ footer { color: var(--muted); font-size: 0.88rem; max-width: 80ch; display: flex
 
   <section id="read">
     <h2><span class="step">3</span>Read the new degrees and houses</h2>
-    <p class="intro">One row for each body, in order around the wheel from the Fortune. Turning the houses leaves every degree where it was and changes the house. Sliding the signs or carrying the planets changes the degree, by the amount shown at the top of the column.</p>
+    <p class="intro">One row for each body, in order around the wheel from the Fortune. Turning the houses leaves every degree where it was and changes the house. Sliding the signs or carrying the planets changes the degree, by the amount shown at the top of the column. The last table is for the stars when they slide with the signs: each star keeps its degree, changes house and meets new planets.</p>
     <div class="tables">
       <div class="card tcard"><table id="placements"></table></div>
       <div class="card tcard" id="stars-card"><table id="stars"></table></div>
+      <div class="card tcard" id="starslide-card"><table id="starslide"></table></div>
     </div>
   </section>
 
@@ -406,7 +415,7 @@ const GLYPH = {
   asc: P('M3 12H21M7 7.5L3 12L7 16.5'),
   unknown: O(12, 12, 3)
 };
-const glyphId = id => GLYPH[id] ? id : id.startsWith('node') ? 'node' : id.startsWith('snode') ? 'snode' : 'unknown';
+const glyphId = id => GLYPH[id] ? id : id.startsWith('node') ? 'node' : id.startsWith('snode') ? 'snode' : id.startsWith('lilith') ? 'lilith' : 'unknown';
 const glyphSvg = id => `<svg class="g" viewBox="0 0 24 24" aria-hidden="true">${GLYPH[glyphId(id)]}</svg>`;
 const glyphAt = (id, x, y, size, cls) =>
   `<g class="glyph ${cls}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(size / 24).toFixed(3)}) translate(-12 -12)">${GLYPH[glyphId(id)]}</g>`;
@@ -446,6 +455,11 @@ function start(saved) {
   const F = DATA.formula, NAT = DATA.natal, FOR = DATA.fortune, SYS = FOR.systems, ARC = DATA.arc, BACK = mod(C - DATA.arc);
   const byId = Object.fromEntries(DATA.bodies.map(b => [b.id, b]));
   const nameOf = id => (byId[id] ? byId[id].name : id);
+  // a body with a `mark` (an asteroid's number, say) shows that text where others show a glyph
+  const icon = b => b.mark ? `<span class="markbox">${esc(b.mark)}</span>` : glyphSvg(b.id);
+  // the natal angles, as partners for the stars
+  const pname = id => id === 'natal_asc' ? 'Ascendant' : id === 'natal_mc' ? 'Midheaven' : nameOf(id);
+  const plon = id => id === 'natal_asc' ? NAT.asc : id === 'natal_mc' ? NAT.mc : byId[id].lon;
   const plusName = nameOf(F.plus), minusName = nameOf(F.minus);
   const isDay = DATA.sect === 'day';
 
@@ -460,8 +474,8 @@ function start(saved) {
   const zOff = z => z.group === 'Draconic' ? `the North Node’s longitude, ${plain(z.zero)},` : `the ${z.name} ayanamsa, ${plain(z.zero)},`;
 
   // The four charts. SHIFT is how far each one moves every degree.
-  const VIEWS = ['natal', 'turn', 'slide', 'carry'];
-  const SHIFT = { natal: 0, turn: 0, slide: ARC, carry: -ARC };
+  const VIEWS = ['natal', 'turn', 'carry', 'slide', 'slidestars'];
+  const SHIFT = { natal: 0, turn: 0, slide: ARC, slidestars: ARC, carry: -ARC };
   const state = {
     view: VIEWS.includes(saved.view) ? saved.view : 'turn',
     sys: SYS[saved.sys] ? saved.sys : 'equal',
@@ -544,7 +558,7 @@ function start(saved) {
     return Array.from({ length: 12 }, (_, i) => signed(mod(first + i * SIGN - FOR.asc) / 3600));
   };
   const ringItems = spread(
-    DATA.bodies.map(b => ({ kind: 'body', id: b.id, lon: b.lon / 3600, as: b.lon, retro: b.retro }))
+    DATA.bodies.map(b => ({ kind: 'body', id: b.id, lon: b.lon / 3600, as: b.lon, retro: b.retro, mark: b.mark }))
       .concat(DATA.points.map(p => ({ kind: 'point', id: p.id, lon: p.lon / 3600 }))), 7);
   const starItems = spread(DATA.stars.map(s => ({ name: s.name, lon: s.lon / 3600 })), 2.7);
   const maxOrb = Math.max(1, ...DATA.aspects.map(a => a.orb));
@@ -558,6 +572,7 @@ function start(saved) {
     const ascLon = onFortune ? FOR.asc : NAT.asc, zeff = mod(ZERO - SHIFT[v]);
     return {
       asc: ascLon / 3600, offs, mc: hasMc ? 1 : 0, pts: v === 'turn' ? 1 : 0, z: zeff / 3600,
+      sv: v === 'slidestars' ? -ARC / 3600 : 0, // the stars ride with the planets, or round with the signs
       zeff, ascLon, mcLon: hasMc ? ascLon + Math.round(offs[9] * 3600) : null
     };
   }
@@ -634,16 +649,17 @@ function start(saved) {
       const a = 180 + it.disp - A, flip = Math.cos(rad(a)) < 0, [tx, ty] = pt(RDEG, it.disp), gold = it.id === 'fortune' ? ' fortune' : '';
       s += `<path class="lead" d="M${xy(RZI - 14, it.lon)}L${xy(RG + 20, it.disp)}"/>` + line('ptick', RASP, RASP + 8, it.lon) +
         `<circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18"/>` +
-        glyphAt(it.id, x, y, 32, 'body' + gold) +
+        (it.mark ? `<text class="mark" x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy="0.35em">${esc(it.mark)}</text>` : glyphAt(it.id, x, y, 32, 'body' + gold)) +
         `<text class="deg${gold}" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${(flip ? 180 - a : -a).toFixed(1)})" dy="0.35em">${dm(it.as - st.zeff)}${it.retro ? ' R' : ''}</text>`;
     }
 
     // fixed stars, named along the radius outside the zodiac
     for (const it of starItems) {
-      const [sx, sy] = pt(RZO + 9, it.lon), [tx, ty] = pt(RZO + 24, it.disp);
-      const a = 180 + it.disp - A, flip = Math.cos(rad(a)) < 0;
+      const lon = it.lon + st.sv, disp = it.disp + st.sv;
+      const [sx, sy] = pt(RZO + 9, lon), [tx, ty] = pt(RZO + 24, disp);
+      const a = 180 + disp - A, flip = Math.cos(rad(a)) < 0;
       s += `<circle class="stardot" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.6"/>` +
-        `<path class="lead" d="M${xy(RZO + 13, it.lon)}L${xy(RZO + 20, it.disp)}"/>` +
+        `<path class="lead" d="M${xy(RZO + 13, lon)}L${xy(RZO + 20, disp)}"/>` +
         `<text class="starname" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${(flip ? 180 - a : -a).toFixed(1)})" text-anchor="${flip ? 'end' : 'start'}" dy="0.35em">${esc(it.name)}</text>`;
     }
     $('wheel').innerHTML = s;
@@ -657,11 +673,11 @@ function start(saved) {
     const still = !animate || !cur || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) { cur = to; drawWheel(cur); return; }
     const from = cur, t0 = performance.now(), ms = 1100;
-    const dAsc = signed(to.asc - from.asc), dZ = signed(to.z - from.z), dOffs = to.offs.map((o, i) => signed(o - from.offs[i]));
+    const dAsc = signed(to.asc - from.asc), dZ = signed(to.z - from.z), dSv = signed(to.sv - from.sv), dOffs = to.offs.map((o, i) => signed(o - from.offs[i]));
     const frame = now => {
       const t = Math.min(1, (now - t0) / ms), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       cur = {
-        asc: from.asc + dAsc * e, z: from.z + dZ * e, offs: from.offs.map((o, i) => o + dOffs[i] * e),
+        asc: from.asc + dAsc * e, z: from.z + dZ * e, sv: from.sv + dSv * e, offs: from.offs.map((o, i) => o + dOffs[i] * e),
         mc: from.mc + (to.mc - from.mc) * e, pts: from.pts + (to.pts - from.pts) * e,
         zeff: to.zeff, ascLon: to.ascLon, mcLon: to.mcLon
       };
@@ -681,7 +697,8 @@ function start(saved) {
   const VIEW_HELP = {
     natal: () => `The chart as born. ${zodText(NAT.asc)} rises.`,
     turn: () => 'The whole sky turns until the Fortune sits on the Ascendant. Every planet keeps its degree and lands in a new house.',
-    slide: () => `Planets and houses stay where they are. The ring of signs slides until the Ascendant reads the Fortune’s degree, so every degree moves on by ${plain(ARC)}.`,
+    slide: () => `Planets, fixed stars and houses stay where they are. The ring of signs slides until the Ascendant reads the Fortune’s degree, so every degree moves on by ${plain(ARC)}.`,
+    slidestars: () => `Planets and houses stay where they are. The ring of signs slides until the Ascendant reads the Fortune’s degree, so every planet’s degree moves on by ${plain(ARC)}. The fixed stars slide with the signs and keep their own degrees.`,
     carry: () => `Signs and houses stay where they are. The planets are carried round until the Fortune sits on the Ascendant, so every degree moves on by ${plain(BACK)}.`
   };
 
@@ -721,6 +738,7 @@ function start(saved) {
           state.sys === 'whole' ? `Each sign is one house, with ${fortuneSign()} as the 1st.` :
           `Houses by ${natSystem}; Midheaven ${zodText(FOR.krusinski_mc)}.`) + ' Hollow diamonds mark where the natal Ascendant and Midheaven now fall.',
       slide: () => `Signs slid${inZ}. The Ascendant reads ${zodText(FOR.asc)}, the Fortune’s degree, and every planet reads ${plain(ARC)} further on. The houses are those of the natal chart.`,
+      slidestars: () => `Signs and stars slid${inZ}. The Ascendant reads ${zodText(FOR.asc)}, the Fortune’s degree, and every planet reads ${plain(ARC)} further on. The fixed stars have moved round with the signs and keep their own degrees. The houses are those of the natal chart.`,
       carry: () => `Planets carried${inZ}. The Fortune sits on the Ascendant, which still reads ${zodText(NAT.asc)}, and every planet reads ${plain(BACK)} further on. The house cusps are those of the natal chart.`
     }[v]();
     $('wheel-cap').textContent = cap;
@@ -730,6 +748,7 @@ function start(saved) {
       natal: [`<span class="inline">${zod(NAT.asc)}</span>`, 'As born', 'As born'],
       turn: [`<span class="gold">${zod(FOR.asc)}</span>`, 'Unchanged', 'Counted again from the Fortune'],
       slide: [`<span class="gold">${zod(FOR.asc)}</span>`, `Every degree + <span class="num">${plain(ARC)}</span>`, 'Unchanged'],
+      slidestars: [`<span class="gold">${zod(FOR.asc)}</span>`, `Planets + <span class="num">${plain(ARC)}</span><span class="to">stars keep theirs</span>`, 'Planets unchanged, stars change house'],
       carry: [`<span class="inline">${zod(NAT.asc)}</span><span class="to">unchanged</span>`, `Every degree + <span class="num">${plain(BACK)}</span>`, 'Same cusps, new occupants']
     }[v];
     $('facts').innerHTML =
@@ -769,7 +788,7 @@ function start(saved) {
 
   /* ----- step 3: tables ----- */
   function drawTables() {
-    const sys = state.sys, z = ZOD[state.zod], order = b => mod(b.lon - FOR.asc);
+    const sys = state.sys, z = ZOD[state.zod], order = b => mod(b.lon - FOR.asc), added = '<span class="rtag">added</span>';
     const turned = b => sys === 'whole' ? b.fortune_house.whole[state.zod] : b.fortune_house[sys];
     const tag = `<span class="rtag">${z.zero ? zLabel(z) + ' · ' : ''}${sysText()[sys][0]} houses</span>`;
     const head = first => `<thead><tr><th scope="col">${first}</th><th scope="col">Natal degree</th>` +
@@ -787,17 +806,39 @@ function start(saved) {
     $('placements').innerHTML = `<caption>Planets and points ${tag}</caption>` + head('Body') + '<tbody>' + rows.map(b => {
       const h = turned(b), cls = [b.id === 'fortune' ? 'is-fortune' : '', b.kind === 'point' ? 'is-point' : '', h !== last && last ? 'newhouse' : ''].join(' ');
       last = h;
-      const icon = b.kind === 'point' ? `<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" transform="rotate(45 12 12)"/></svg>` : glyphSvg(b.id);
-      return `<tr class="${cls}"><td class="name"><span class="nm">${icon}${esc(b.name)}</span></td>${cells(b, b.kind === 'point')}</tr>`;
+      const sign = b.kind === 'point' ? `<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" transform="rotate(45 12 12)"/></svg>` : icon(b);
+      return `<tr class="${cls}"><td class="name"><span class="nm">${sign}<span>${esc(b.name)}${b.computed ? added : ''}</span></span></td>${cells(b, b.kind === 'point')}</tr>`;
     }).join('') + '</tbody>';
-    if (!DATA.stars.length) { $('stars-card').hidden = true; return; }
+    const M = DATA.star_meetings;
+    if (!DATA.stars.length) { $('stars-card').hidden = true; $('starslide-card').hidden = true; return; }
     last = 0;
-    $('stars').className = 't-' + state.view;
-    $('stars').innerHTML = `<caption>Fixed stars ${tag}</caption>` + head('Star') + '<tbody>' +
+    $('stars').className = state.view === 'slidestars' ? '' : 't-' + state.view;
+    $('stars').innerHTML = `<caption>Fixed stars riding with the planets ${tag}</caption>` + head('Star') + '<tbody>' +
       DATA.stars.slice().sort((a, b) => order(a) - order(b)).map(st => {
         const h = turned(st), cls = h !== last && last ? 'newhouse' : '';
         last = h;
-        return `<tr class="${cls}"><td class="name">${esc(st.name)}${st.computed ? '<span class="rtag">added</span>' : ''}</td>${cells(st, false)}</tr>`;
+        return `<tr class="${cls}"><td class="name">${esc(st.name)}${st.computed ? added : ''}</td>${cells(st, false)}</tr>`;
+      }).join('') + '</tbody>';
+
+    // the stars as a ring of their own: they keep their degree and go round with the signs
+    $('starslide-card').hidden = !M;
+    if (!M) return;
+    const meets = {};
+    for (const m of M.slid) (meets[m.star] = meets[m.star] || []).push(m);
+    last = 0;
+    $('starslide-card').classList.toggle('is-current', state.view === 'slidestars');
+    $('starslide').innerHTML = `<caption>Fixed stars riding with the signs${z.zero ? ` <span class="rtag">${zLabel(z)}</span>` : ''}</caption>` +
+      `<thead><tr><th scope="col">Star</th><th scope="col">Degree<span class="sub">stays</span></th>` +
+      `<th scope="col" class="h">House<span class="sub">natal → after the slide</span></th>` +
+      `<th scope="col">Meets<span class="sub">within ${M.orb / 3600}°, planets at + ${plain(ARC)}</span></th></tr></thead><tbody>` +
+      DATA.stars.slice().sort((a, b) => order(a) - order(b)).map(st => {
+        const h = st.carried_house, cls = h !== last && last ? 'newhouse' : '';
+        last = h;
+        const met = (meets[st.name] || []).map(m => `<span class="m">${byId[m.body] ? icon(byId[m.body]) : ''}<span>${esc(pname(m.body))}</span>` +
+          `<span class="inline">${zod(plon(m.body) + ARC)}</span><span class="to num">${small(Math.abs(m.gap))} apart</span></span>`).join('');
+        return `<tr class="${cls}"><td class="name">${esc(st.name)}${st.computed ? added : ''}</td><td class="pos">${zod(st.lon)}</td>` +
+          `<td class="h"><span class="hh">${st.natal_house}<span class="to">→</span><span class="pill">${h}</span></span></td>` +
+          `<td class="meet">${met || '<span class="to">—</span>'}</td></tr>`;
       }).join('') + '</tbody>';
   }
 
@@ -808,17 +849,28 @@ function start(saved) {
     const ex = byId.sun, exDist = mod(ex.lon - FOR.asc), exFull = Math.floor(exDist / SIGN);
     const at = a => `<span class="inline">${zod(a)}</span>`;
     const ring = (id, title, lines) => `<div class="ringcol${state.view === id ? ' is-current' : ''}"><h4>${title}</h4><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul></div>`;
+    const M = DATA.star_meetings;
+    const meetList = list => list.length ? list.map(m => `<span class="inline">${esc(m.star)} – ${esc(pname(m.body))} <span class="to num">${small(Math.abs(m.gap))}</span></span>`).join(', ') : 'none';
     let cards =
-      `<div class="card pcard span2"><h3>Three rings</h3>` +
-      `<p>A chart is three rings laid on one another: the houses, the signs and the planets. Moving any one ring against the other two brings the Fortune and the Ascendant together, and each move gives a different chart.</p>` +
+      `<div class="card pcard span2"><h3>The rings</h3>` +
+      `<p>A chart is rings laid on one another: the houses, the signs, the planets and the fixed stars. Moving one against the others brings the Fortune and the Ascendant together, and each move gives a different chart. In the first three moves the stars ride with the planets. In the fourth they ride with the signs.</p>` +
       `<div class="rings">` +
       ring('turn', 'Turn the houses', ['Degree stays', 'House = (longitude − Fortune) ÷ 30°, rounded down, + 1',
         `The Fortune sits on the Ascendant, which reads ${at(FOR.asc)}`]) +
-      ring('slide', 'Slide the signs', [`Degree + ${plain(ARC)}`, 'House stays',
-        `The Ascendant reads ${at(FOR.asc)}, and the ${minusName} reads the ${plusName}’s natal degree, ${at(F.plus_lon)}`]) +
       ring('carry', 'Carry the planets', [`Degree + ${plain(BACK)}`, 'House follows the planet',
         `The Fortune reads ${at(NAT.asc)}, and the ${plusName} reads the ${minusName}’s natal degree, ${at(F.minus_lon)}`]) +
+      ring('slide', 'Slide the signs', [`Degree + ${plain(ARC)}`, 'House stays',
+        `The Ascendant reads ${at(FOR.asc)}, and the ${minusName} reads the ${plusName}’s natal degree, ${at(F.plus_lon)}`]) +
+      ring('slidestars', 'Slide the signs and the stars', [`Planet degree + ${plain(ARC)}, star degree stays`, 'Planets keep their house, stars change house',
+        `A star meets a planet when it stood ${plain(ARC)} ahead of that planet at birth`]) +
       `</div></div>` +
+      (M && DATA.stars.length ? `<div class="card pcard span2${state.view === 'slidestars' ? ' is-current' : ''}"><h3>The stars change partners</h3>` +
+        `<p class="law">star − planet = ${plusName} − ${minusName}</p>` +
+        `<p>When the stars ride with the signs, each planet meets the stars that stood ${plain(ARC)} ahead of it at birth. ` +
+        `That is the Fortune formula with the planet in the Ascendant’s place: planet + ${plusName} − ${minusName}. ` +
+        `So any star that sat on the Fortune at birth now sits on the Ascendant.</p>` +
+        `<p><strong>As born, within ${M.orb / 3600}°:</strong> ${meetList(M.natal)}.</p>` +
+        `<p><strong>After the slide:</strong> ${meetList(M.slid)}.</p></div>` : '') +
       `<div class="card pcard"><h3>The law</h3><p class="law">${plusName} − <span class="gold">Fortune</span> = ${minusName} − Ascendant</p>` +
       `<p>Both sides come to <strong class="num">${plain(L.plus_from_fortune)}</strong>. With the houses turned, the ${plusName} stands ${where}, exactly where the ${minusName} stood at birth. ` +
       `The Fortune chart is the birth sky seen again with the ${plusName} in the ${minusName}’s seat.</p></div>` +
@@ -853,10 +905,12 @@ function start(saved) {
     $('cards').innerHTML = cards;
   }
 
+  const addedBodies = DATA.bodies.filter(b => b.computed), addedStars = DATA.stars.some(st => st.computed);
   const sid = ZLIST.filter(o => o.group === 'Sidereal').map(o => `${esc(o.name)} ${plain(o.zero)}`).join(', ');
   $('foot').innerHTML =
     `<p>Positions are those printed on the source chart${DATA.meta.source ? ` (${esc(DATA.meta.source)})` : ''}. Natal houses: ${esc(natSystem)}.</p>` +
-    (DATA.stars.some(st => st.computed) ? `<p>Stars marked “added” are not printed on the source chart. Their positions come from the Swiss Ephemeris star list, worked out for the moment of the chart.</p>` : '') +
+    (addedBodies.length || addedStars ? `<p>Anything marked “added” is not printed on the source chart. It was worked out for the moment of the chart${addedStars ? '; the stars come from the Swiss Ephemeris star list' : ''}.</p>` : '') +
+    addedBodies.filter(b => b.note).map(b => `<p>${esc(b.name)}: ${esc(b.note)}.</p>`).join('') +
     (sid ? `<p>Sidereal positions take off the ayanamsa of the birth moment: ${sid}. Draconic positions take off the North Node’s longitude.</p>` : '') +
     `<p>Aspect lines join the ten planets: opposition, square and trine within 10°, sextile within 6°. A thicker line is a closer aspect.</p>`;
 

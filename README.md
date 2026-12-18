@@ -29,8 +29,15 @@ houses in the Krusinski-Pisa-Goelzer system.
    | Turn the houses | stays | `(longitude - Fortune) // 30 + 1` | the Fortune sits on the Ascendant |
    | Slide the signs | `+ arc` | stays | the Ascendant reads the Fortune's degree |
    | Carry the planets | `- arc` | follows the planet | the Fortune reads the Ascendant's degree |
+   | Slide the signs and the stars | planets `+ arc`, stars stay | planets stay, stars change | each planet meets new stars |
 
-   Aspects are the same in all three, because every body moves by the same amount.
+   Aspects are the same in all of them, because every planet moves by the same amount.
+
+   The fixed stars are a fourth ring. In the first three moves they ride with the
+   planets. In the last they ride with the signs, and a star meets a planet when
+   `star - planet = arc`, which is the Fortune formula with the planet in the
+   Ascendant's place. The output lists those meetings (within 2°) beside the ones
+   the chart was born with.
 3. **Read the new degrees and houses.** The output gives, for each body, its natal
    degree, the degree after each move, and its natal and turned house. Turned
    houses are counted three ways:
@@ -102,5 +109,25 @@ python3 fortune_chart.py chart.json --ephe path/to/ephe
 
 The positions it finds are printed in chart-file form, ready to paste in, and the
 page marks those stars as added.
+
+A body may carry `"mark": "1181"`, a short text the wheel draws where it has no
+glyph, `"computed": true` if it was added to the chart rather than read from it,
+and a `"note"` saying where its position came from.
+
+### Asteroids
+
+Swiss Ephemeris needs one data file for each numbered asteroid.
+`asteroid_position.py` reaches the same position without it, from the orbital
+elements that JPL publishes: it carries the orbit from the elements' epoch to the
+moment wanted, under the pull of the Sun, the planets, the Moon and the three
+heaviest asteroids, then looks at it from the Earth.
+
+```
+python3 asteroid_position.py examples/asteroid_elements.json --utc "2000-01-01 00:00" --ephe path/to/ephe
+```
+
+`examples/asteroid_elements.json` holds 1181 Lilith and six bodies that Swiss
+Ephemeris also knows (Ceres, Pallas, Juno, Vesta, Chiron, Pholus). Those six are
+the test: carried back 28 years, each lands within 0.25″ of Swiss Ephemeris.
 
 Personal charts go in `private/`, which git ignores.

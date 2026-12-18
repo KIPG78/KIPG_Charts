@@ -30,6 +30,12 @@ any one of them against the other two brings Fortune and Ascendant together:
 
 where  arc = Fortune - Ascendant  (the same arc as from Sun to Moon by day).
 
+The fixed stars are a fourth ring. In those three moves they ride with the
+planets. Let them ride with the signs instead and they keep their degrees while
+the planets read  degree + arc,  so a star meets a planet when
+
+    star - planet = arc = Moon - Sun      (day chart)
+
 A zodiac is one more subtraction, the same for every body:
 
     sidereal = tropical - ayanamsa
@@ -65,6 +71,8 @@ ASPECTS = {
     "trine": (120, 10),
     "opposition": (180, 10),
 }
+STAR_ORB = 2 * 3600  # a star "meets" a planet or angle within 2 degrees
+
 ASPECT_BODIES = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"]
 
 
@@ -158,6 +166,22 @@ def krusinski_cusps(asc, latitude, obliquity):
     out = [round(c * 3600) % CIRCLE for c in cusps]
     out[0], out[6] = asc, (asc + CIRCLE // 2) % CIRCLE
     return out
+
+
+def star_meetings(points, stars, shift=0, orb=STAR_ORB):
+    """Stars within `orb` of a planet or angle, closest first.
+
+    `shift` is how far the planets' degrees have moved on while the stars kept
+    theirs: 0 as born, `arc` when the stars slide with the signs. `gap` is the
+    star's degree less the planet's, in arcseconds.
+    """
+    out = []
+    for s in stars:
+        for p in points:
+            gap = (s["lon"] - p["lon"] - shift + CIRCLE // 2) % CIRCLE - CIRCLE // 2
+            if abs(gap) <= orb:
+                out.append({"star": s["name"], "body": p["id"], "gap": gap})
+    return sorted(out, key=lambda m: abs(m["gap"]))
 
 
 def find_aspects(lons):
@@ -310,8 +334,12 @@ def recast(chart):
             "carried_house": house_of(carried, natal_cusps),
         }
 
+    def extras(b):
+        # mark: short text drawn in place of a glyph; note: where an added body's position came from
+        return {"computed": bool(b.get("computed")), **{k: b[k] for k in ("mark", "note") if b.get(k)}}
+
     out_bodies = [
-        {"id": b["id"], "name": b["name"], "retro": bool(b.get("retro")), **place(b["lon"])}
+        {"id": b["id"], "name": b["name"], "retro": bool(b.get("retro")), **extras(b), **place(b["lon"])}
         for b in bodies
     ]
     if "fortune" not in lons:
@@ -351,6 +379,11 @@ def recast(chart):
         "bodies": out_bodies,
         "points": points,
         "stars": stars,
+        "star_meetings": {
+            "orb": STAR_ORB,
+            "natal": star_meetings(out_bodies + points, stars),  # stars ride with the planets
+            "slid": star_meetings(out_bodies + points, stars, arc),  # stars ride with the signs
+        },
         "aspects": find_aspects(lons),
         "law": {
             "plus_from_fortune": (lons[plus] - fortune) % CIRCLE,
@@ -399,24 +432,43 @@ def report(r, zodiac="tropical"):
         return h[zodiac] if system == "whole" else h
 
     systems = list(r["fortune"]["systems"])
-    lines.append("  Houses turned: the degree stays, the house changes")
-    lines.append(f"  {'body':<20}{'position':<17}{'natal':>6}" + "".join(f"{name:>10}" for name in systems))
     rows = sorted(r["bodies"] + r["points"], key=lambda b: (b["lon"] - f["fortune"]) % CIRCLE)
+    w = max(len(b["name"]) for b in rows) + 2
+    lines.append("  Houses turned: the degree stays, the house changes")
+    lines.append(f"  {'body':<{w}}{'position':<17}{'natal':>6}" + "".join(f"{name:>10}" for name in systems))
     for b in rows:
         mark = " R" if b.get("retro") else ""
         lines.append(
-            f"  {b['name']:<20}{fmt(b['lon'] - zero) + mark:<17}{b['natal_house']:>6}"
+            f"  {b['name']:<{w}}{fmt(b['lon'] - zero) + mark:<17}{b['natal_house']:>6}"
             + "".join(f"{house(b, name):>10}" for name in systems)
         )
     back = (CIRCLE - r["arc"]) % CIRCLE
     lines += [
         "",
         "  Degrees translated: where each body reads once the Fortune and the Ascendant meet",
-        f"  {'body':<20}{'natal':<17}{'signs slide':<17}{'planets carried':<17}",
-        f"  {'':<20}{'':<17}{'+ ' + fmt(r['arc'], False):<17}{'+ ' + fmt(back, False):<17}",
+        f"  {'body':<{w}}{'natal':<17}{'signs slide':<17}{'planets carried':<17}",
+        f"  {'':<{w}}{'':<17}{'+ ' + fmt(r['arc'], False):<17}{'+ ' + fmt(back, False):<17}",
     ]
     for b in rows:
-        lines.append(f"  {b['name']:<20}{fmt(b['lon'] - zero):<17}{fmt(b['slid'] - zero):<17}{fmt(b['carried'] - zero):<17}")
+        lines.append(f"  {b['name']:<{w}}{fmt(b['lon'] - zero):<17}{fmt(b['slid'] - zero):<17}{fmt(b['carried'] - zero):<17}")
+    if r["stars"]:
+        label = {"natal_asc": "Ascendant", "natal_mc": "Midheaven", **names}
+        where = {b["id"]: b["lon"] for b in r["bodies"] + r["points"]}
+        star_lon = {s["name"]: s["lon"] for s in r["stars"]}
+        meet = r["star_meetings"]
+        for title, key, shift in (
+            ("Fixed stars riding with the planets (as born, and in the three moves above)", "natal", 0),
+            (f"Fixed stars riding with the signs: stars keep their degree, planets read + {fmt(r['arc'], False)}", "slid", r["arc"]),
+        ):
+            lines += ["", f"  {title}",
+                      f"  {'star':<14}{'star degree':<17}{'meets':<{w}}{'its degree':<17}apart (within {meet['orb'] // 3600} deg)"]
+            for m in meet[key]:
+                lines.append(
+                    f"  {m['star']:<14}{fmt(star_lon[m['star']] - zero):<17}{label[m['body']]:<{w}}"
+                    f"{fmt(where[m['body']] + shift - zero):<17}{fmt(abs(m['gap']), False)}"
+                )
+            if not meet[key]:
+                lines.append("  none")
     law = r["law"]
     lines += [
         "",
